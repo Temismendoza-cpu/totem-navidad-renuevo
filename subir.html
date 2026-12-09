@@ -13,14 +13,16 @@
 html{background:var(--deep)}
 body{min-height:100vh;background:radial-gradient(120% 70% at 50% 20%,var(--red),var(--deep)) fixed;color:var(--cream);font:17px/1.5 Lato,system-ui,sans-serif;text-align:center;padding:28px 18px 40px}
 h1{font:400 64px/1 'Great Vibes',cursive;color:var(--gold)}
-.brand{font:700 20px Cinzel;letter-spacing:.3em;margin-top:6px}
+.rg{display:block;width:230px;max-width:70%;margin:12px auto 0}
+#out{display:none;width:100%;max-width:360px;margin:6px auto 0;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.5);-webkit-touch-callout:default}
+.tip{font-size:14px;opacity:.8;margin-top:8px}
 .lead{margin:18px auto 22px;max-width:340px}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;max-width:360px;min-height:58px;margin:12px auto 0;border:0;border-radius:40px;font:700 19px Lato;cursor:pointer;text-decoration:none}
 .gold{background:var(--gold);color:var(--deep)}
 .ghost{background:transparent;color:var(--cream);border:2px solid var(--gold)}
 .btn:disabled{opacity:.5}
 input[type=file]{display:none}
-#prev{display:none;width:100%;max-width:360px;margin:6px auto 0;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#prev{display:none}
 #st{min-height:26px;margin-top:16px;font-weight:700}
 #st.ok{color:#9ff0b4}#st.err{color:#ffb3b3}
 .hidden{display:none!important}
@@ -29,15 +31,17 @@ small{display:block;margin-top:26px;opacity:.75;font-size:14px}
 </head>
 <body>
 <h1 id="tTitle">Feliz Navidad</h1>
-<div class="brand" id="tBrand">RENUEVO</div>
+<img class="rg" src="logo-rg.png?v=2" alt="Renuevo de Gracia">
 <p class="lead" id="lead">Tómate una foto y aparecerá en la pantalla con una tarjeta de Navidad.</p>
 
 <label class="btn gold" id="bTake">Tomar foto<input type="file" id="cam" accept="image/*" capture="user"></label>
 <label class="btn ghost" id="bPick">Elegir de mi galería<input type="file" id="gal" accept="image/*"></label>
 
 <canvas id="prev" width="1080" height="1920"></canvas>
+<img id="out" alt="Tu tarjeta de Navidad">
+<p class="tip hidden" id="tip">También puedes mantener presionada la imagen y elegir "Guardar en Fotos".</p>
 <button class="btn gold hidden" id="bSend">Enviar a la pantalla</button>
-<a class="btn ghost hidden" id="bDown" download="mi-tarjeta-renuevo.jpg">Guardar mi tarjeta</a>
+<button class="btn ghost hidden" id="bDown">Guardar en mi galería</button>
 <button class="btn ghost hidden" id="bAgain">Tomar otra</button>
 <div id="st"></div>
 <small>Tu foto se mostrará en la pantalla del tótem durante el evento.</small>
@@ -50,11 +54,11 @@ const C = window.TOTEM || {};
 const $ = id => document.getElementById(id);
 const st = (t, cls) => { $('st').textContent = t; $('st').className = cls || ''; };
 $('tTitle').textContent = C.titulo || 'Feliz Navidad';
-$('tBrand').textContent = C.nombre || 'RENUEVO';
+const logoRG = new Image(); logoRG.src = 'logo-rg.png?v=2';
 const ready = C.supabaseUrl && C.supabaseKey && window.supabase;
 const sb = ready ? window.supabase.createClient(C.supabaseUrl, C.supabaseKey) : null;
 const PW = 820, PH = 900;
-let photoBlob = null;
+let photoBlob = null, cardBlob = null, outUrl = '';
 
 function rnd(seed){ return () => (seed = (seed*16807) % 2147483647) / 2147483647; }
 function bauble(c, x, y, r, col){
@@ -115,9 +119,10 @@ async function card(photo){
   c.restore();
   holly(c, 150, 500, 1.1, -0.6); holly(c, 930, 1480, 1.1, 2.5);
   c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 20; c.shadowOffsetY = 6;
-  c.fillStyle = '#e8c372'; c.font = '700 110px Cinzel'; c.letterSpacing = '24px'; c.fillText(C.nombre || 'RENUEVO', 552, 1720);
+  if (!logoRG.complete) await new Promise(r => { logoRG.onload = logoRG.onerror = r; });
+  if (logoRG.naturalWidth){ const lw = 720, lh = lw*logoRG.naturalHeight/logoRG.naturalWidth; c.drawImage(logoRG, 540 - lw/2, 1600, lw, lh); }
   c.fillStyle = '#fff6e6'; c.font = '400 34px Lato'; c.letterSpacing = '4px';
-  c.fillText(new Date().toLocaleDateString('es', {day:'numeric', month:'long', year:'numeric'}), 540, 1800);
+  c.fillText(new Date().toLocaleDateString('es', {day:'numeric', month:'long', year:'numeric'}), 540, 1830);
   c.letterSpacing = '0px';
 }
 function onFile(e){
@@ -128,8 +133,10 @@ function onFile(e){
     const p = crop(img);
     await card(p);
     photoBlob = await new Promise(r => p.toBlob(r, 'image/jpeg', .88));
-    $('prev').style.display = 'block';
-    $('bDown').href = $('prev').toDataURL('image/jpeg', .9);
+    cardBlob = await new Promise(r => $('prev').toBlob(r, 'image/jpeg', .9));
+    if (outUrl) URL.revokeObjectURL(outUrl);
+    outUrl = URL.createObjectURL(cardBlob);
+    $('out').src = outUrl; $('out').style.display = 'block'; $('tip').classList.remove('hidden');
     ['bTake','bPick'].forEach(id => $(id).classList.add('hidden'));
     ['bSend','bDown','bAgain'].forEach(id => $(id).classList.remove('hidden'));
     $('bSend').disabled = false; st('');
@@ -141,9 +148,21 @@ function onFile(e){
 $('cam').addEventListener('change', onFile);
 $('gal').addEventListener('change', onFile);
 $('bAgain').addEventListener('click', () => {
-  $('prev').style.display = 'none'; photoBlob = null; st('');
+  $('out').style.display = 'none'; $('tip').classList.add('hidden'); photoBlob = null; cardBlob = null; st('');
   ['bTake','bPick'].forEach(id => $(id).classList.remove('hidden'));
   ['bSend','bDown','bAgain'].forEach(id => $(id).classList.add('hidden'));
+});
+$('bDown').addEventListener('click', async () => {
+  if (!cardBlob) return;
+  const file = new File([cardBlob], 'tarjeta-navidad-renuevo.jpg', { type:'image/jpeg' });
+  if (navigator.canShare && navigator.canShare({ files:[file] })){
+    st('En el menú elige "Guardar imagen".');
+    try { await navigator.share({ files:[file] }); st('¡Listo!', 'ok'); return; }
+    catch(e){ if (e.name === 'AbortError'){ st(''); return; } }
+  }
+  const a = document.createElement('a'); a.href = outUrl; a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  st('Tarjeta descargada.', 'ok');
 });
 $('bSend').addEventListener('click', async () => {
   if (!photoBlob) return;
