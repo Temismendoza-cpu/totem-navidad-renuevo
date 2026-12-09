@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tótem Navidad Renuevo</title>
+<meta name="claude:search" content="Tótem de fotos navideño para pantalla vertical. La cámara web detecta una mano abierta, hace una cuenta regresiva, toma la foto y la coloca en un marco de Navidad rojo y dorado con el texto Feliz Navidad y Renuevo. Parecido a una cabina de fotos o photo booth.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@500;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: festiva y cálida, como una tarjeta navideña de iglesia; pocas palabras, letras grandes para verse de lejos.
+IDEA: una tarjeta de Navidad impresa que se llena con tu foto.
+PICTURE: la cámara en vivo dentro del marco de la tarjeta; luego la tarjeta terminada a pantalla completa.
+COLOUR and TYPE: rojo profundo, dorado y crema; Great Vibes para "Feliz Navidad", Cinzel para "Renuevo", Lato para instrucciones.
+LAYOUT: lienzo fijo 1080x1920 escalado a la pantalla (vertical), con opción de girarlo 90°.
+*/
+:root{--red:#8e1b26;--deep:#3d0710;--gold:#e8c372;--cream:#fff6e6}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:Lato,system-ui,sans-serif;color:var(--cream)}
+#stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:center;overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 35%,var(--red),var(--deep));}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.head{position:absolute;top:110px;left:0;right:0;text-align:center}
+.head h1{font:400 170px/1 'Great Vibes',cursive;color:var(--gold);text-shadow:0 6px 24px rgba(0,0,0,.4)}
+.head p{font:700 40px 'Cinzel',serif;letter-spacing:.3em;margin-top:10px;color:var(--cream)}
+#frame{position:absolute;left:90px;top:440px;width:900px;height:1100px;background:var(--cream);padding:40px;border-radius:12px;
+  box-shadow:0 30px 60px rgba(0,0,0,.45)}
+#vwrap{position:relative;width:100%;height:100%;overflow:hidden;border-radius:4px;background:#1a1a1a}
+video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#ring{position:absolute;right:24px;top:24px;width:150px;height:150px;opacity:0;transition:opacity .2s}
+#ring.on{opacity:1}
+.foot{position:absolute;left:0;right:0;bottom:120px;text-align:center}
+.foot .hint{display:inline-flex;align-items:center;gap:28px;font:700 54px Lato;background:rgba(0,0,0,.28);padding:26px 50px;border-radius:100px;border:3px solid var(--gold)}
+.foot .hint svg{width:80px;height:80px;fill:var(--gold);animation:wave 1.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes wave{50%{transform:rotate(14deg)}}
+.foot .brand{font:700 70px 'Cinzel';letter-spacing:.25em;margin-top:44px;color:var(--gold)}
+#count{position:absolute;inset:0;display:none;place-items:center;font:700 520px/1 'Cinzel';color:#fff;text-shadow:0 10px 50px rgba(0,0,0,.6)}
+#count.on{display:grid}
+#count span{animation:pop 1s ease-out}
+@keyframes pop{0%{transform:scale(1.6);opacity:0}25%{opacity:1}100%{transform:scale(.8);opacity:.7}}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.go{animation:fl .6s ease-out}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+#result{position:absolute;inset:0;display:none;background:#000}
+#result.on{display:block}
+#result img{width:100%;height:100%;display:block}
+#bar{position:absolute;left:0;bottom:0;height:14px;background:var(--gold);width:100%}
+#msg{position:absolute;left:90px;right:90px;top:640px;display:none;background:rgba(0,0,0,.6);border:3px solid var(--gold);border-radius:24px;padding:50px;font-size:38px;line-height:1.4;text-align:center}
+#msg.on{display:block}
+#msg b{color:var(--gold)}
+#msg label{display:inline-block;margin-top:30px;background:var(--gold);color:var(--deep);font-weight:700;padding:20px 40px;border-radius:60px;cursor:pointer}
+#msg input{display:none}
+#status{position:absolute;left:150px;right:150px;top:1400px;text-align:center;font-size:30px;line-height:1.3}
+#status:not(:empty){background:rgba(0,0,0,.65);padding:14px 20px;border-radius:14px}
+#cfg{position:fixed;right:16px;top:16px;z-index:9;width:min(360px,calc(100vw - 32px));background:#fff;color:#222;border-radius:14px;padding:18px;font-size:15px;display:none;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#cfg.on{display:block}
+#cfg h2{font-size:18px;margin-bottom:10px}
+#cfg label{display:block;margin:10px 0 4px;font-weight:700}
+#cfg input[type=text],#cfg input[type=number]{width:100%;font-size:16px;padding:8px;border:1px solid #bbb;border-radius:8px}
+#cfg .row{display:flex;gap:8px;align-items:center;margin-top:10px}
+#cfg button{font-size:15px;padding:10px 14px;border-radius:8px;border:0;background:#8e1b26;color:#fff;cursor:pointer;min-height:44px}
+#cfg small{display:block;margin-top:12px;color:#555;line-height:1.4}
+#gear{position:fixed;right:10px;bottom:10px;z-index:8;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;cursor:pointer;opacity:.25}
+#gear:hover{opacity:1}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="snow" width="1080" height="1920"></canvas>
+  <div class="head"><h1 id="tTitle">Feliz Navidad</h1><p id="tSub">NAVIDAD 2026</p></div>
+  <div id="frame"><div id="vwrap">
+    <video id="video" autoplay playsinline muted></video>
+    <svg id="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="rgba(0,0,0,.35)" stroke="rgba(255,255,255,.3)" stroke-width="8"/><circle id="arc" cx="50" cy="50" r="42" fill="none" stroke="#e8c372" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" transform="rotate(-90 50 50)"/></svg>
+  </div></div>
+  <div id="status">Cargando cámara…</div>
+  <div id="msg"></div>
+  <div class="foot">
+    <div class="hint"><svg viewBox="0 0 64 64"><rect x="14" y="8" width="8" height="30" rx="4"/><rect x="24" y="2" width="8" height="34" rx="4"/><rect x="34" y="4" width="8" height="32" rx="4"/><rect x="44" y="10" width="8" height="28" rx="4"/><rect x="2" y="30" width="8" height="22" rx="4" transform="rotate(-35 6 41)"/><path d="M12 32h42v10c0 12-8 20-20 20h-2c-11 0-20-9-20-20z"/></svg>Muestra tu mano abierta</div>
+    <div class="brand" id="tBrand">RENUEVO</div>
+  </div>
+  <div id="count"></div>
+  <div id="flash"></div>
+  <div id="result"><img id="rimg" alt="Tu foto navideña"><div id="bar"></div></div>
+</div>
+
+<button id="gear" title="Configuración (tecla C)">⚙</button>
+<div id="cfg">
+  <h2>Configuración del tótem</h2>
+  <label for="cTitle">Título</label><input id="cTitle" type="text">
+  <label for="cSub">Subtítulo</label><input id="cSub" type="text">
+  <label for="cBrand">Nombre (abajo)</label><input id="cBrand" type="text">
+  <label for="cSecs">Segundos de cuenta regresiva</label><input id="cSecs" type="number" min="1" max="10">
+  <label for="cShow">Segundos mostrando la foto</label><input id="cShow" type="number" min="3" max="60">
+  <div class="row"><input id="cSave" type="checkbox"><label for="cSave" style="margin:0">Guardar cada foto automáticamente (Descargas)</label></div>
+  <div class="row"><button id="bRot">Girar pantalla 90°</button><button id="bFull">Pantalla completa</button></div>
+  <div class="row"><button id="bClose">Cerrar</button></div>
+  <small>Teclas: <b>Espacio</b> toma foto sin gesto · <b>F</b> pantalla completa · <b>G</b> gira 90° · <b>C</b> esta ventana · <b>Esc</b> vuelve a la cámara.</small>
+</div>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const stage = $('stage'), video = $('video'), statusEl = $('status');
+const DEF = {title:'Feliz Navidad', sub:'NAVIDAD 2026', brand:'RENUEVO', secs:3, show:12, save:true, rot:0};
+let cfg = {...DEF};
+try { cfg = {...DEF, ...JSON.parse(localStorage.getItem('totemRenuevo') || '{}')}; } catch(e) {}
+const store = () => { try { localStorage.setItem('totemRenuevo', JSON.stringify(cfg)); } catch(e) {} };
+
+function applyCfg(){
+  $('tTitle').textContent = cfg.title; $('tSub').textContent = cfg.sub; $('tBrand').textContent = cfg.brand;
+  $('cTitle').value = cfg.title; $('cSub').value = cfg.sub; $('cBrand').value = cfg.brand;
+  $('cSecs').value = cfg.secs; $('cShow').value = cfg.show; $('cSave').checked = cfg.save;
+  fit();
+}
+function fit(){
+  const r = cfg.rot % 360, side = r === 90 || r === 270;
+  const W = innerWidth, H = innerHeight;
+  const s = side ? Math.min(W/1920, H/1080) : Math.min(W/1080, H/1920);
+  stage.style.transform = `translate(-50%,-50%) rotate(${r}deg) scale(${s})`;
+}
+addEventListener('resize', fit);
+['cTitle','cSub','cBrand','cSecs','cShow','cSave'].forEach(id => $(id).addEventListener('input', () => {
+  cfg.title = $('cTitle').value; cfg.sub = $('cSub').value; cfg.brand = $('cBrand').value;
+  cfg.secs = Math.max(1, Math.min(10, +$('cSecs').value || 3));
+  cfg.show = Math.max(3, Math.min(60, +$('cShow').value || 12));
+  cfg.save = $('cSave').checked; store(); applyCfg();
+}));
+const toggleCfg = () => $('cfg').classList.toggle('on');
+const rotate = () => { cfg.rot = (cfg.rot + 90) % 360; store(); fit(); };
+const full = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(()=>{}); };
+$('gear').onclick = toggleCfg; $('bClose').onclick = toggleCfg; $('bRot').onclick = rotate; $('bFull').onclick = full;
+
+/* ---------- nieve animada ---------- */
+const sc = $('snow'), sx = sc.getContext('2d');
+const flakes = Array.from({length:140}, () => ({x:Math.random()*1080, y:Math.random()*1920, r:2+Math.random()*6, v:1+Math.random()*2.5, d:Math.random()*6}));
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function snow(){
+  sx.clearRect(0,0,1080,1920); sx.fillStyle = 'rgba(255,255,255,.8)';
+  for (const f of flakes){
+    if (!still){ f.y += f.v; f.d += .02; if (f.y > 1930){ f.y = -10; f.x = Math.random()*1080; } }
+    sx.beginPath(); sx.arc(f.x + Math.sin(f.d)*20, f.y, f.r, 0, 7); sx.fill();
+  }
+  requestAnimationFrame(snow);
+}
+snow();
+
+/* ---------- composición de la tarjeta ---------- */
+function rnd(seed){ return () => (seed = (seed*16807) % 2147483647) / 2147483647; }
+function bauble(c, x, y, r, col){
+  c.strokeStyle = '#e8c372'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, y - r); c.stroke();
+  c.fillStyle = '#c9a24e'; c.fillRect(x - r*.25, y - r - 14, r*.5, 18);
+  const g = c.createRadialGradient(x - r*.35, y - r*.35, r*.1, x, y, r);
+  g.addColorStop(0, '#fff'); g.addColorStop(.25, col); g.addColorStop(1, '#2a0408');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+}
+function holly(c, x, y, s, rot){
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
+  for (const a of [-0.5, 0.5]){
+    c.save(); c.rotate(a); c.fillStyle = '#1f6b3a';
+    c.beginPath(); c.ellipse(0, -60, 26, 60, 0, 0, 7); c.fill();
+    c.strokeStyle = '#2f8a4f'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -115); c.stroke(); c.restore();
+  }
+  c.fillStyle = '#d61f2c';
+  for (const [bx, by] of [[-12,-6],[12,-6],[0,12]]){ c.beginPath(); c.arc(bx, by, 14, 0, 7); c.fill(); }
+  c.restore();
+}
+async function compose(src, sw, sh, mirror){
+  await document.fonts.load('170px "Great Vibes"'); await document.fonts.load('700 100px Cinzel');
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
+  const c = cv.getContext('2d');
+  const bg = c.createRadialGradient(540, 670, 100, 540, 900, 1300);
+  bg.addColorStop(0, '#a3222f'); bg.addColorStop(1, '#2e050c'); c.fillStyle = bg; c.fillRect(0, 0, 1080, 1920);
+  const R = rnd(7); c.fillStyle = 'rgba(255,255,255,.7)';
+  for (let i = 0; i < 160; i++){ c.beginPath(); c.arc(R()*1080, R()*1920, 1.5 + R()*5, 0, 7); c.fill(); }
+  // guirnalda de luces
+  const cols = ['#ffd75e','#ff5a5a','#7fe39a','#7cc4ff','#ffffff'];
+  c.strokeStyle = '#1d3b24'; c.lineWidth = 5; c.beginPath();
+  for (let x = 0; x <= 1080; x += 10) c.lineTo(x, 40 + 50*Math.sin(Math.PI*((x % 360)/360)));
+  c.stroke();
+  for (let i = 0, x = 20; x < 1080; x += 60, i++){
+    const y = 40 + 50*Math.sin(Math.PI*((x % 360)/360)) + 14;
+    c.shadowColor = cols[i % 5]; c.shadowBlur = 25; c.fillStyle = cols[i % 5];
+    c.beginPath(); c.ellipse(x, y, 10, 16, 0, 0, 7); c.fill();
+  }
+  c.shadowBlur = 0;
+  bauble(c, 58, 200, 34, '#d4af37'); bauble(c, 1026, 170, 30, '#c81d2c'); bauble(c, 990, 430, 28, '#2e8b57');
+  // títulos
+  c.textAlign = 'center'; c.fillStyle = '#e8c372';
+  c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 20; c.shadowOffsetY = 6;
+  c.font = '170px "Great Vibes"'; c.fillText(cfg.title, 540, 300);
+  c.font = '700 40px Cinzel'; c.fillStyle = '#fff6e6'; c.letterSpacing = '12px'; c.fillText(cfg.sub, 540, 380);
+  // polaroid
+  c.save(); c.translate(540, 1000); c.rotate(-0.025);
+  c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 50; c.shadowOffsetY = 25;
+  c.fillStyle = '#fff6e6'; c.fillRect(-450, -540, 900, 1100);
+  c.shadowColor = 'transparent';
+  const PW = 820, PH = 900, ar = PW/PH;
+  let cw = sw, ch = sw/ar; if (ch > sh){ ch = sh; cw = sh*ar; }
+  const ox = (sw - cw)/2, oy = (sh - ch)/2;
+  c.save(); c.beginPath(); c.rect(-410, -500, PW, PH); c.clip();
+  if (mirror){ c.translate(0, 0); c.scale(-1, 1); }
+  c.drawImage(src, ox, oy, cw, ch, -410, -500, PW, PH);
+  c.restore();
+  c.fillStyle = '#8e1b26'; c.font = '80px "Great Vibes"'; c.letterSpacing = '0px'; c.fillText(cfg.title, 0, 500);
+  c.restore();
+  holly(c, 150, 500, 1.1, -0.6); holly(c, 930, 1480, 1.1, 2.5);
+  // nombre
+  c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 20; c.shadowOffsetY = 6;
+  c.fillStyle = '#e8c372'; c.font = '700 110px Cinzel'; c.letterSpacing = '24px'; c.fillText(cfg.brand, 552, 1720);
+  const d = new Date();
+  c.fillStyle = '#fff6e6'; c.font = '400 34px Lato'; c.letterSpacing = '4px';
+  c.fillText(d.toLocaleDateString('es', {day:'numeric', month:'long', year:'numeric'}), 540, 1800);
+  return cv;
+}
+
+/* ---------- flujo ---------- */
+let busy = false, hold = 0, last = performance.now();
+const arc = $('arc'), ring = $('ring');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function shoot(){
+  if (busy || !video.videoWidth) return;
+  busy = true; hold = 0; ring.classList.remove('on');
+  const cnt = $('count'); cnt.classList.add('on');
+  for (let n = cfg.secs; n > 0; n--){ cnt.innerHTML = `<span>${n}</span>`; await wait(1000); }
+  cnt.classList.remove('on');
+  const fl = $('flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+  const cv = await compose(video, video.videoWidth, video.videoHeight, true);
+  showResult(cv);
+}
+let resTimer = 0;
+function showResult(cv){
+  const url = cv.toDataURL('image/jpeg', .92);
+  $('rimg').src = url; $('result').classList.add('on'); busy = true;
+  if (cfg.save){
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    const a = document.createElement('a'); a.href = url;
+    a.download = `renuevo-navidad-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  const bar = $('bar'); bar.style.transition = 'none'; bar.style.width = '100%'; void bar.offsetWidth;
+  bar.style.transition = `width ${cfg.show}s linear`; bar.style.width = '0%';
+  clearTimeout(resTimer); resTimer = setTimeout(back, cfg.show*1000);
+}
+function back(){ clearTimeout(resTimer); $('result').classList.remove('on'); busy = false; hold = 0; }
+
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if (k === ' '){ e.preventDefault(); $('result').classList.contains('on') ? back() : shoot(); }
+  else if (k === 'f') full(); else if (k === 'g') rotate(); else if (k === 'c') toggleCfg();
+  else if (k === 'escape') back();
+});
+
+function noCamera(why){
+  statusEl.textContent = '';
+  const m = $('msg'); m.classList.add('on');
+  m.innerHTML = `<b>No se pudo abrir la cámara.</b><br>${why}<br><br>Abre este archivo en Chrome o Edge desde tu computadora y permite el acceso a la cámara.<br><label>Probar el diseño con una foto<input type="file" accept="image/*" id="pick"></label>`;
+  $('pick').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = new Image();
+    img.onload = async () => { showResult(await compose(img, img.naturalWidth, img.naturalHeight, false)); };
+    img.src = URL.createObjectURL(f);
+  };
+}
+
+async function start(){
+  applyCfg();
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920}, height:{ideal:1080}}, audio:false});
+    video.srcObject = st; await video.play();
+  } catch(err){ noCamera(err && err.name === 'NotAllowedError' ? 'El permiso de cámara fue negado.' : 'Esta vista no permite usar la cámara.'); return; }
+  statusEl.textContent = 'Cargando detector de manos…';
+  let rec;
+  try {
+    const V = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3';
+    const { FilesetResolver, GestureRecognizer } = await import(V + '/vision_bundle.mjs');
+    const fs = await FilesetResolver.forVisionTasks(V + '/wasm');
+    const opts = d => ({ baseOptions:{ modelAssetPath:'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', delegate:d }, runningMode:'VIDEO', numHands:2 });
+    try { rec = await GestureRecognizer.createFromOptions(fs, opts('GPU')); }
+    catch(e){ rec = await GestureRecognizer.createFromOptions(fs, opts('CPU')); }
+  } catch(err){
+    statusEl.textContent = 'Sin detector de gestos (revisa internet). Presiona Espacio para tomar la foto.'; return;
+  }
+  statusEl.textContent = '';
+  let lastT = -1;
+  const loop = () => {
+    const now = performance.now(), dt = Math.min(100, now - last); last = now;
+    if (!busy && video.readyState >= 2 && video.currentTime !== lastT){
+      lastT = video.currentTime;
+      const r = rec.recognizeForVideo(video, now);
+      const palm = (r.gestures || []).some(g => g[0] && g[0].categoryName === 'Open_Palm' && g[0].score > 0.6);
+      hold = palm ? Math.min(1, hold + dt/700) : Math.max(0, hold - dt/400);
+      ring.classList.toggle('on', hold > 0.02);
+      arc.style.strokeDashoffset = 264*(1 - hold);
+      if (hold >= 1) shoot();
+    }
+    requestAnimationFrame(loop);
+  };
+  loop();
+}
+start();
+</script>
+</body>
+</html>
