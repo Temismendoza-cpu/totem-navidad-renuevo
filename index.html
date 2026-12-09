@@ -36,8 +36,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Lato,system-ui
 #qr svg{width:100%;height:100%;display:block}
 .qt h2{font:700 58px/1.1 Lato}
 .qt p{font-size:36px;line-height:1.3;margin-top:16px}
-.qt .brand{display:flex;align-items:center;gap:20px;font:700 50px Cinzel;letter-spacing:.22em;color:#fff;margin-top:24px}
-.qt .brand img{width:90px;height:90px;object-fit:contain}
+.qt .rg{display:block;width:100%;max-width:480px;height:auto;margin-top:30px}
 #reset{position:absolute;inset:0;z-index:4;display:none;place-items:center;background:rgba(0,0,0,.55)}
 #reset.on{display:grid}
 #reset .box{width:760px;background:var(--cream);color:var(--deep);border-radius:30px;padding:56px;text-align:center;font-size:36px;line-height:1.35}
@@ -68,7 +67,7 @@ body:hover #help{opacity:.85}
   <div id="setup"></div>
   <div id="qrbox">
     <div id="qr"></div>
-    <div class="qt"><h2>Escanea con tu celular</h2><p>Tómate una foto y aparecerá aquí en la pantalla.</p><div class="brand"><img src="logo.png" alt=""><span id="tBrand">RENUEVO</span></div></div>
+    <div class="qt"><h2>Escanea con tu celular</h2><p>Tómate una foto y aparecerá aquí en la pantalla.</p><img class="rg" src="logo-rg.png" alt="Renuevo de Gracia"></div>
   </div>
   <div id="count"></div>
   <div id="flash"></div>
@@ -88,7 +87,6 @@ const SHOW_NEW = 12000, CYCLE = 7000, POLL = 4000;
 $('tTitle').textContent = C.titulo || 'Feliz Navidad';
 $('tCap').textContent = C.titulo || 'Feliz Navidad';
 $('tSub').textContent = C.subtitulo || '';
-$('tBrand').textContent = C.nombre || 'RENUEVO';
 
 let rot = 0, hidden = [], resetAt = 0;
 try { rot = +localStorage.getItem('totemRot') || 0; hidden = JSON.parse(localStorage.getItem('totemHidden') || '[]'); resetAt = +localStorage.getItem('totemResetAt') || 0; } catch(e) {}
