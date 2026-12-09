@@ -35,7 +35,6 @@ small{display:block;margin-top:26px;opacity:.75;font-size:14px}
 <p class="lead" id="lead">Tómate una foto y aparecerá en la pantalla con una tarjeta de Navidad.</p>
 
 <label class="btn gold" id="bTake">Tomar foto<input type="file" id="cam" accept="image/*" capture="user"></label>
-<label class="btn ghost" id="bPick">Elegir de mi galería<input type="file" id="gal" accept="image/*"></label>
 
 <canvas id="prev" width="1080" height="1920"></canvas>
 <img id="out" alt="Tu tarjeta de Navidad">
@@ -137,7 +136,7 @@ function onFile(e){
     if (outUrl) URL.revokeObjectURL(outUrl);
     outUrl = URL.createObjectURL(cardBlob);
     $('out').src = outUrl; $('out').style.display = 'block'; $('tip').classList.remove('hidden');
-    ['bTake','bPick'].forEach(id => $(id).classList.add('hidden'));
+    $('bTake').classList.add('hidden');
     ['bSend','bDown','bAgain'].forEach(id => $(id).classList.remove('hidden'));
     $('bSend').disabled = false; st('');
     URL.revokeObjectURL(img.src);
@@ -146,10 +145,9 @@ function onFile(e){
   img.src = URL.createObjectURL(f);
 }
 $('cam').addEventListener('change', onFile);
-$('gal').addEventListener('change', onFile);
 $('bAgain').addEventListener('click', () => {
   $('out').style.display = 'none'; $('tip').classList.add('hidden'); photoBlob = null; cardBlob = null; st('');
-  ['bTake','bPick'].forEach(id => $(id).classList.remove('hidden'));
+  $('bTake').classList.remove('hidden');
   ['bSend','bDown','bAgain'].forEach(id => $(id).classList.add('hidden'));
 });
 $('bDown').addEventListener('click', async () => {
