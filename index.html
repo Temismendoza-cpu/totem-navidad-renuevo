@@ -36,7 +36,15 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Lato,system-ui
 #qr svg{width:100%;height:100%;display:block}
 .qt h2{font:700 58px/1.1 Lato}
 .qt p{font-size:36px;line-height:1.3;margin-top:16px}
-.qt .brand{font:700 48px Cinzel;letter-spacing:.22em;color:var(--gold);margin-top:22px}
+.qt .brand{display:flex;align-items:center;gap:20px;font:700 50px Cinzel;letter-spacing:.22em;color:#fff;margin-top:24px}
+.qt .brand img{width:90px;height:90px;object-fit:contain}
+#reset{position:absolute;inset:0;z-index:4;display:none;place-items:center;background:rgba(0,0,0,.55)}
+#reset.on{display:grid}
+#reset .box{width:760px;background:var(--cream);color:var(--deep);border-radius:30px;padding:56px;text-align:center;font-size:36px;line-height:1.35}
+#reset h3{font:700 52px Lato;margin-bottom:18px}
+#reset button{font:700 36px Lato;min-height:90px;padding:0 50px;margin:36px 12px 0;border-radius:60px;border:3px solid var(--red);cursor:pointer;background:transparent;color:var(--red)}
+#reset button.yes{background:var(--red);color:#fff}
+#help button{font:inherit;margin-left:10px;padding:4px 10px;border-radius:6px;border:0;cursor:pointer}
 #count{position:absolute;left:0;right:0;bottom:40px;text-align:center;font-size:28px;opacity:.7}
 #setup{position:absolute;left:90px;right:90px;top:420px;display:none;background:rgba(0,0,0,.65);border:3px solid var(--gold);border-radius:24px;padding:50px;font-size:36px;line-height:1.4}
 #setup.on{display:block}
@@ -60,12 +68,13 @@ body:hover #help{opacity:.85}
   <div id="setup"></div>
   <div id="qrbox">
     <div id="qr"></div>
-    <div class="qt"><h2>Escanea con tu celular</h2><p>Tómate una foto y aparecerá aquí en la pantalla.</p><div class="brand" id="tBrand">RENUEVO</div></div>
+    <div class="qt"><h2>Escanea con tu celular</h2><p>Tómate una foto y aparecerá aquí en la pantalla.</p><div class="brand"><img src="logo.png" alt=""><span id="tBrand">RENUEVO</span></div></div>
   </div>
   <div id="count"></div>
   <div id="flash"></div>
+  <div id="reset"><div class="box"><h3>¿Reiniciar las fotos?</h3>La pantalla quedará vacía y solo se mostrarán las fotos que lleguen desde ahora. Las fotos anteriores siguen guardadas en Supabase.<br><button id="rNo">Cancelar</button><button class="yes" id="rYes">Reiniciar</button></div></div>
 </div>
-<div id="help">F pantalla completa · G girar 90° · → siguiente foto · B ocultar la foto actual · R mostrar ocultas</div>
+<div id="help">F pantalla completa · G girar 90° · → siguiente foto · B ocultar la foto actual · R mostrar ocultas · X reiniciar fotos <button id="bReset">Reiniciar fotos</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
@@ -81,9 +90,9 @@ $('tCap').textContent = C.titulo || 'Feliz Navidad';
 $('tSub').textContent = C.subtitulo || '';
 $('tBrand').textContent = C.nombre || 'RENUEVO';
 
-let rot = 0, hidden = [];
-try { rot = +localStorage.getItem('totemRot') || 0; hidden = JSON.parse(localStorage.getItem('totemHidden') || '[]'); } catch(e) {}
-const save = () => { try { localStorage.setItem('totemRot', rot); localStorage.setItem('totemHidden', JSON.stringify(hidden)); } catch(e) {} };
+let rot = 0, hidden = [], resetAt = 0;
+try { rot = +localStorage.getItem('totemRot') || 0; hidden = JSON.parse(localStorage.getItem('totemHidden') || '[]'); resetAt = +localStorage.getItem('totemResetAt') || 0; } catch(e) {}
+const save = () => { try { localStorage.setItem('totemRot', rot); localStorage.setItem('totemHidden', JSON.stringify(hidden)); localStorage.setItem('totemResetAt', resetAt); } catch(e) {} };
 function fit(){
   const side = rot === 90 || rot === 270, W = innerWidth, H = innerHeight;
   const s = side ? Math.min(W/1920, H/1080) : Math.min(W/1080, H/1920);
@@ -100,13 +109,17 @@ try {
 
 /* nieve */
 const sx = $('snow').getContext('2d');
-const flakes = Array.from({length:130}, () => ({x:Math.random()*1080, y:Math.random()*1920, r:2+Math.random()*6, v:1+Math.random()*2.5, d:Math.random()*6}));
+const logo = new Image(); logo.src = 'logo.png';
+const flakes = Array.from({length:70}, () => { const s = 16 + Math.random()*30; return {x:Math.random()*1080, y:Math.random()*1920, s, v:.6 + s/28, d:Math.random()*6, a:Math.random()*6, spin:(Math.random()-.5)*.02, o:.45 + Math.random()*.45}; });
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 (function snow(){
-  sx.clearRect(0,0,1080,1920); sx.fillStyle = 'rgba(255,255,255,.8)';
-  for (const f of flakes){
-    if (!still){ f.y += f.v; f.d += .02; if (f.y > 1930){ f.y = -10; f.x = Math.random()*1080; } }
-    sx.beginPath(); sx.arc(f.x + Math.sin(f.d)*20, f.y, f.r, 0, 7); sx.fill();
+  sx.clearRect(0,0,1080,1920);
+  if (logo.complete && logo.naturalWidth){
+    for (const f of flakes){
+      if (!still){ f.y += f.v; f.d += .015; f.a += f.spin; if (f.y > 1960){ f.y = -50; f.x = Math.random()*1080; } }
+      sx.save(); sx.globalAlpha = f.o; sx.translate(f.x + Math.sin(f.d)*24, f.y); sx.rotate(f.a);
+      sx.drawImage(logo, -f.s/2, -f.s/2, f.s, f.s); sx.restore();
+    }
   }
   requestAnimationFrame(snow);
 })();
@@ -148,7 +161,7 @@ if (!(C.supabaseUrl && C.supabaseKey && window.supabase)){
   async function poll(){
     const { data, error } = await sb.storage.from(bucket).list('', { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
     if (!error && data){
-      const names = data.filter(f => f.id && /\.(jpe?g|png|webp)$/i.test(f.name)).map(f => f.name);
+      const names = data.filter(f => f.id && /\.(jpe?g|png|webp)$/i.test(f.name) && !(resetAt && Date.parse(f.created_at) <= resetAt)).map(f => f.name);
       if (seen === null){
         seen = new Set(names); list = names; idx = -1; next();
       } else {
@@ -169,7 +182,15 @@ if (!(C.supabaseUrl && C.supabaseKey && window.supabase)){
     if (k === 'arrowright' || k === ' '){ e.preventDefault(); queue = []; next(); }
     else if (k === 'b' && cur){ hidden.push(cur); save(); queue = queue.filter(n => n !== cur); next(); }
     else if (k === 'r'){ hidden = []; save(); }
+    else if (k === 'x') $('reset').classList.add('on');
   });
+  $('bReset').onclick = () => $('reset').classList.add('on');
+  $('rNo').onclick = () => $('reset').classList.remove('on');
+  $('rYes').onclick = () => {
+    resetAt = Date.now(); hidden = []; save();
+    list = []; queue = []; cur = null; showingNew = false;
+    $('reset').classList.remove('on'); $('count').textContent = ''; next();
+  };
 }
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
