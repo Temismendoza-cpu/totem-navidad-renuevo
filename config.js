@@ -2,8 +2,8 @@
 // (Project Settings › API / Data API): la URL del proyecto y la clave pública
 // ("publishable" o "anon"). Esa clave es pública por diseño, se puede subir a GitHub.
 window.TOTEM = {
-  supabaseUrl: '',   // ej: 'https://abcdxyz.supabase.co'
-  supabaseKey: '',   // ej: 'sb_publishable_...' o 'eyJhbGciOi...'
+  supabaseUrl: 'https://frpufaqrcgfjsimrsdrl.supabase.co',
+  supabaseKey: 'sb_publishable_PRVbC0oYwwKNmB3oGSO6xw_YEpME6N2',
   bucket: 'fotos',
   titulo: 'Feliz Navidad',
   subtitulo: 'NAVIDAD 2026',
