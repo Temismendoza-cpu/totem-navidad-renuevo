@@ -16,7 +16,7 @@ Las fotos se guardan en Supabase (plan gratis).
 
 ## Teclas en el tótem
 
-F pantalla completa · G girar 90° · → o Espacio siguiente foto · B ocultar la foto que se ve (por si llega algo inapropiado) · R volver a mostrar las ocultas · X deja la pantalla vacía y muestra solo las fotos que lleguen desde ese momento; las anteriores siguen guardadas en Supabase.
+F pantalla completa · G girar 90° · → o Espacio siguiente foto · B ocultar la foto que se ve (por si llega algo inapropiado) · R volver a mostrar las ocultas · X (o tocar 3 veces seguidas el logo junto al QR) borra para siempre todas las fotos, pidiendo la contraseña del administrador.
 
 Para borrar fotos definitivamente: Supabase › Storage › fotos.
 
@@ -28,3 +28,10 @@ Agrega `?girar=` a la dirección del tótem para que abra ya girado, sin teclado
 - TV girado hacia la izquierda: https://temismendoza-cpu.github.io/totem-navidad-renuevo/?girar=1
 
 Si se ve de cabeza, usa el otro número.
+
+## Borrar todas las fotos (administrador)
+
+1. En Supabase › Authentication › Users › Add user › Create new user, crea el usuario `admin@totem-renuevo.com` con una contraseña tuya y marca "Auto Confirm User".
+2. En SQL Editor ejecuta [`setup-borrar.sql`](setup-borrar.sql).
+
+En el tótem, X (o 3 toques al logo) pide esa contraseña la primera vez y borra todo. Ese navegador queda con la sesión iniciada.

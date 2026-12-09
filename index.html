@@ -44,6 +44,9 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Lato,system-ui
 #reset h3{font:700 52px Lato;margin-bottom:18px}
 #reset button{font:700 36px Lato;min-height:90px;padding:0 50px;margin:36px 12px 0;border-radius:60px;border:3px solid var(--red);cursor:pointer;background:transparent;color:var(--red)}
 #reset button.yes{background:var(--red);color:#fff}
+#reset button:disabled{opacity:.5}
+#rPass{width:100%;margin-top:30px;font:36px Lato;padding:20px 26px;border:3px solid #c9a24e;border-radius:20px;background:#fff;color:#222}
+#rMsg{min-height:46px;margin-top:20px;font-weight:700;color:var(--red)}
 #count{position:absolute;left:0;right:0;bottom:40px;text-align:center;font-size:28px;opacity:.7}
 #setup{position:absolute;left:90px;right:90px;top:420px;display:none;background:rgba(0,0,0,.65);border:3px solid var(--gold);border-radius:24px;padding:50px;font-size:36px;line-height:1.4}
 #setup.on{display:block}
@@ -70,12 +73,12 @@ body.idle{cursor:none}
   </div>
   <div id="count"></div>
   <div id="flash"></div>
-  <div id="reset"><div class="box"><h3>¿Reiniciar las fotos?</h3>La pantalla quedará vacía y solo se mostrarán las fotos que lleguen desde ahora. Las fotos anteriores siguen guardadas en Supabase.<br><button id="rNo">Cancelar</button><button class="yes" id="rYes">Reiniciar</button></div></div>
+  <div id="reset"><div class="box"><h3>¿Borrar todas las fotos?</h3>Se borrarán para siempre todas las fotos tomadas y la pantalla quedará vacía.<div id="rPassW"><input id="rPass" type="password" placeholder="Contraseña de administrador" autocomplete="current-password"></div><div id="rMsg"></div><button id="rNo">Cancelar</button><button class="yes" id="rYes">Borrar todo</button></div></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <script>
 {
 const C = window.TOTEM || {};
@@ -86,12 +89,12 @@ $('tTitle').textContent = C.titulo || 'Feliz Navidad';
 $('tCap').textContent = C.titulo || 'Feliz Navidad';
 $('tSub').textContent = C.subtitulo || '';
 
-let rot = 0, hidden = [], resetAt = 0;
-try { rot = +localStorage.getItem('totemRot') || 0; hidden = JSON.parse(localStorage.getItem('totemHidden') || '[]'); resetAt = +localStorage.getItem('totemResetAt') || 0; } catch(e) {}
+let rot = 0, hidden = [];
+try { rot = +localStorage.getItem('totemRot') || 0; hidden = JSON.parse(localStorage.getItem('totemHidden') || '[]'); } catch(e) {}
 const qp = new URLSearchParams(location.search);
 const qRot = { '1':90, '90':90, '2':180, '180':180, '3':270, '270':270, '-1':270, '0':0 }[qp.get('girar')];
 if (qRot !== undefined) rot = qRot;
-const save = () => { try { localStorage.setItem('totemRot', rot); localStorage.setItem('totemHidden', JSON.stringify(hidden)); localStorage.setItem('totemResetAt', resetAt); } catch(e) {} };
+const save = () => { try { localStorage.setItem('totemRot', rot); localStorage.setItem('totemHidden', JSON.stringify(hidden)); } catch(e) {} };
 function fit(){
   const side = rot === 90 || rot === 270, W = innerWidth, H = innerHeight;
   const s = side ? Math.min(W/1920, H/1080) : Math.min(W/1080, H/1920);
@@ -160,13 +163,15 @@ if (!(C.supabaseUrl && C.supabaseKey && window.supabase)){
   async function poll(){
     const { data, error } = await sb.storage.from(bucket).list('', { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
     if (!error && data){
-      const names = data.filter(f => f.id && /\.(jpe?g|png|webp)$/i.test(f.name) && !(resetAt && Date.parse(f.created_at) <= resetAt)).map(f => f.name);
+      const names = data.filter(f => f.id && /\.(jpe?g|png|webp)$/i.test(f.name)).map(f => f.name);
       if (seen === null){
         seen = new Set(names); list = names; idx = -1; next();
       } else {
         const fresh = names.filter(n => !seen.has(n));
         fresh.forEach(n => seen.add(n));
         list = names;
+        queue = queue.filter(n => names.includes(n));
+        if (cur && !names.includes(cur)){ cur = null; next(); }
         if (fresh.length){ queue.push(...fresh.reverse()); if (!showingNew) next(); }
       }
       const n = visible().length;
@@ -181,13 +186,51 @@ if (!(C.supabaseUrl && C.supabaseKey && window.supabase)){
     if (k === 'arrowright' || k === ' '){ e.preventDefault(); queue = []; next(); }
     else if (k === 'b' && cur){ hidden.push(cur); save(); queue = queue.filter(n => n !== cur); next(); }
     else if (k === 'r'){ hidden = []; save(); }
-    else if (k === 'x') $('reset').classList.add('on');
+    else if (k === 'x') openReset();
   });
-    $('rNo').onclick = () => $('reset').classList.remove('on');
-  $('rYes').onclick = () => {
-    resetAt = Date.now(); hidden = []; save();
-    list = []; queue = []; cur = null; showingNew = false;
-    $('reset').classList.remove('on'); $('count').textContent = ''; next();
+  /* borrar todas las fotos (requiere el usuario administrador de Supabase) */
+  let taps = [];
+  document.querySelector('.qt .rg').addEventListener('click', () => {
+    const t = Date.now(); taps = taps.filter(x => t - x < 1500); taps.push(t);
+    if (taps.length >= 3){ taps = []; openReset(); }
+  });
+  async function openReset(){
+    const { data } = await sb.auth.getSession();
+    $('rPassW').style.display = data.session ? 'none' : 'block';
+    $('rMsg').textContent = ''; $('rPass').value = ''; $('rYes').disabled = false;
+    $('reset').classList.add('on');
+    if (!data.session) setTimeout(() => $('rPass').focus(), 50);
+  }
+  $('rNo').onclick = () => $('reset').classList.remove('on');
+  $('rPass').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('rYes').click(); });
+  $('rYes').onclick = async () => {
+    const msg = t => $('rMsg').textContent = t;
+    $('rYes').disabled = true;
+    try {
+      let { data } = await sb.auth.getSession();
+      if (!data.session){
+        if (!C.adminEmail){ msg('Falta adminEmail en config.js.'); return; }
+        msg('Verificando…');
+        const r = await sb.auth.signInWithPassword({ email: C.adminEmail, password: $('rPass').value });
+        if (r.error){ msg('Contraseña incorrecta.'); return; }
+      }
+      let total = 0;
+      for (let i = 0; i < 50; i++){
+        const l = await sb.storage.from(bucket).list('', { limit: 100 });
+        if (l.error) throw l.error;
+        const names = (l.data || []).filter(f => f.id).map(f => f.name);
+        if (!names.length) break;
+        msg(`Borrando… ${total}`);
+        const d = await sb.storage.from(bucket).remove(names);
+        if (d.error) throw d.error;
+        if (!d.data || !d.data.length){ msg('No tienes permiso para borrar. Revisa el paso del README.'); return; }
+        total += d.data.length;
+      }
+      hidden = []; save();
+      list = []; queue = []; cur = null; showingNew = false; seen = new Set();
+      $('reset').classList.remove('on'); $('count').textContent = ''; next();
+    } catch(err){ msg('No se pudo borrar: ' + (err.message || err)); }
+    finally { $('rYes').disabled = false; }
   };
 }
 let idleT = 0;

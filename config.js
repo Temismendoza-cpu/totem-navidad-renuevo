@@ -5,6 +5,7 @@ window.TOTEM = {
   supabaseUrl: 'https://frpufaqrcgfjsimrsdrl.supabase.co',
   supabaseKey: 'sb_publishable_PRVbC0oYwwKNmB3oGSO6xw_YEpME6N2',
   bucket: 'fotos',
+  adminEmail: 'admin@totem-renuevo.com', // usuario de Supabase Auth que puede borrar las fotos
   titulo: 'Feliz Navidad',
   subtitulo: 'NAVIDAD 2026',
   nombre: 'RENUEVO'
