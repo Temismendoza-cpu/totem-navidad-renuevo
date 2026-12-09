@@ -36,14 +36,14 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Lato,system-ui
 #qr svg{width:100%;height:100%;display:block}
 .qt h2{font:700 40px/1.15 Lato}
 .qt p{font-size:26px;line-height:1.3;margin-top:10px;opacity:.9}
-.qt .rg{display:block;width:100%;max-width:480px;height:auto;margin-top:30px}
+.qt{flex:1}
+.qt .rg{display:block;width:100%;max-width:480px;height:auto;margin:0 auto}
 #reset{position:absolute;inset:0;z-index:4;display:none;place-items:center;background:rgba(0,0,0,.55)}
 #reset.on{display:grid}
 #reset .box{width:760px;background:var(--cream);color:var(--deep);border-radius:30px;padding:56px;text-align:center;font-size:36px;line-height:1.35}
 #reset h3{font:700 52px Lato;margin-bottom:18px}
 #reset button{font:700 36px Lato;min-height:90px;padding:0 50px;margin:36px 12px 0;border-radius:60px;border:3px solid var(--red);cursor:pointer;background:transparent;color:var(--red)}
 #reset button.yes{background:var(--red);color:#fff}
-#help button{font:inherit;margin-left:8px;border-radius:4px;border:0;cursor:pointer}
 #count{position:absolute;left:0;right:0;bottom:40px;text-align:center;font-size:28px;opacity:.7}
 #setup{position:absolute;left:90px;right:90px;top:420px;display:none;background:rgba(0,0,0,.65);border:3px solid var(--gold);border-radius:24px;padding:50px;font-size:36px;line-height:1.4}
 #setup.on{display:block}
@@ -51,9 +51,6 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Lato,system-ui
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #flash.go{animation:fl .7s ease-out}
 @keyframes fl{0%{opacity:.9}100%{opacity:0}}
-#help{position:fixed;left:6px;bottom:6px;z-index:5;font-size:10px;color:#fff;opacity:0;pointer-events:none;transition:opacity .4s;background:rgba(0,0,0,.5);padding:4px 8px;border-radius:6px}
-#help.on{opacity:.8;pointer-events:auto}
-#help button{font-size:10px;padding:2px 6px}
 body.idle{cursor:none}
 </style>
 </head>
@@ -69,13 +66,12 @@ body.idle{cursor:none}
   <div id="setup"></div>
   <div id="qrbox">
     <div id="qr"></div>
-    <div class="qt"><h2>Escanea con tu celular</h2><p>Tómate una foto y aparecerá aquí en la pantalla.</p><img class="rg" src="logo-rg.png" alt="Renuevo de Gracia"></div>
+    <div class="qt"><img class="rg" src="logo-rg.png" alt="Renuevo de Gracia"></div>
   </div>
   <div id="count"></div>
   <div id="flash"></div>
   <div id="reset"><div class="box"><h3>¿Reiniciar las fotos?</h3>La pantalla quedará vacía y solo se mostrarán las fotos que lleguen desde ahora. Las fotos anteriores siguen guardadas en Supabase.<br><button id="rNo">Cancelar</button><button class="yes" id="rYes">Reiniciar</button></div></div>
 </div>
-<div id="help">F pantalla completa · G girar 90° · → siguiente foto · B ocultar la foto actual · R mostrar ocultas · X reiniciar fotos <button id="bReset">Reiniciar fotos</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
@@ -184,8 +180,7 @@ if (!(C.supabaseUrl && C.supabaseKey && window.supabase)){
     else if (k === 'r'){ hidden = []; save(); }
     else if (k === 'x') $('reset').classList.add('on');
   });
-  $('bReset').onclick = () => $('reset').classList.add('on');
-  $('rNo').onclick = () => $('reset').classList.remove('on');
+    $('rNo').onclick = () => $('reset').classList.remove('on');
   $('rYes').onclick = () => {
     resetAt = Date.now(); hidden = []; save();
     list = []; queue = []; cur = null; showingNew = false;
@@ -193,10 +188,7 @@ if (!(C.supabaseUrl && C.supabaseKey && window.supabase)){
   };
 }
 let idleT = 0;
-addEventListener('mousemove', () => {
-  $('help').classList.add('on'); document.body.classList.remove('idle');
-  clearTimeout(idleT); idleT = setTimeout(() => { $('help').classList.remove('on'); document.body.classList.add('idle'); }, 3000);
-});
+addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 3000); });
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === 'f') (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});

@@ -16,6 +16,6 @@ Las fotos se guardan en Supabase (plan gratis).
 
 ## Teclas en el tótem
 
-F pantalla completa · G girar 90° · → o Espacio siguiente foto · B ocultar la foto que se ve (por si llega algo inapropiado) · R volver a mostrar las ocultas · X (o el botón "Reiniciar fotos" al pasar el mouse abajo) deja la pantalla vacía y muestra solo las fotos que lleguen desde ese momento; las anteriores siguen guardadas en Supabase.
+F pantalla completa · G girar 90° · → o Espacio siguiente foto · B ocultar la foto que se ve (por si llega algo inapropiado) · R volver a mostrar las ocultas · X deja la pantalla vacía y muestra solo las fotos que lleguen desde ese momento; las anteriores siguen guardadas en Supabase.
 
 Para borrar fotos definitivamente: Supabase › Storage › fotos.
