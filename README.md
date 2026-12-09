@@ -1,7 +1,21 @@
 # Tótem Navidad Renuevo
 
-Tótem de fotos navideño para pantalla vertical. Muestra tu mano abierta frente a la cámara, viene una cuenta regresiva y la foto aparece en una tarjeta de Navidad.
+Pantalla vertical con un código QR. Las personas lo escanean, se toman una foto en su celular y la foto aparece sola en el tótem dentro de una tarjeta de Navidad. En el celular también pueden guardar su tarjeta.
 
-Abrir: https://temismendoza-cpu.github.io/totem-navidad-renuevo/
+- Tótem (abrir en el TV): https://temismendoza-cpu.github.io/totem-navidad-renuevo/
+- Página del celular (la abre el QR): https://temismendoza-cpu.github.io/totem-navidad-renuevo/subir.html
 
-Teclas: Espacio = foto sin gesto · F = pantalla completa · G = girar 90° · C = configuración · Esc = volver a la cámara.
+## Configurar una sola vez (gratis, ~5 minutos)
+
+Las fotos se guardan en Supabase (plan gratis).
+
+1. Entra a https://supabase.com, crea una cuenta y un proyecto nuevo (cualquier nombre, por ejemplo `totem-renuevo`).
+2. En el proyecto abre **SQL Editor › New query**, pega el contenido de [`setup.sql`](setup.sql) y presiona **Run**.
+3. Abre **Project Settings › API Keys** (o "Data API") y copia la **Project URL** y la clave **publishable** (o "anon public").
+4. Pega ambas en [`config.js`](config.js) y guarda. Esa clave es pública; nunca pongas la clave "secret" o "service_role".
+
+## Teclas en el tótem
+
+F pantalla completa · G girar 90° · → o Espacio siguiente foto · B ocultar la foto que se ve (por si llega algo inapropiado) · R volver a mostrar las ocultas.
+
+Para borrar fotos definitivamente: Supabase › Storage › fotos.

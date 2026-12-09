@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sube tu foto · Renuevo</title>
+<meta name="claude:search" content="Página para el celular: tómate una foto, se coloca en una tarjeta de Navidad roja y dorada y se envía a la pantalla del tótem. También permite descargar la tarjeta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@500;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#8e1b26;--deep:#3d0710;--gold:#e8c372;--cream:#fff6e6}
+*{box-sizing:border-box;margin:0}
+html{background:var(--deep)}
+body{min-height:100vh;background:radial-gradient(120% 70% at 50% 20%,var(--red),var(--deep)) fixed;color:var(--cream);font:17px/1.5 Lato,system-ui,sans-serif;text-align:center;padding:28px 18px 40px}
+h1{font:400 64px/1 'Great Vibes',cursive;color:var(--gold)}
+.brand{font:700 20px Cinzel;letter-spacing:.3em;margin-top:6px}
+.lead{margin:18px auto 22px;max-width:340px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;max-width:360px;min-height:58px;margin:12px auto 0;border:0;border-radius:40px;font:700 19px Lato;cursor:pointer;text-decoration:none}
+.gold{background:var(--gold);color:var(--deep)}
+.ghost{background:transparent;color:var(--cream);border:2px solid var(--gold)}
+.btn:disabled{opacity:.5}
+input[type=file]{display:none}
+#prev{display:none;width:100%;max-width:360px;margin:6px auto 0;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#st{min-height:26px;margin-top:16px;font-weight:700}
+#st.ok{color:#9ff0b4}#st.err{color:#ffb3b3}
+.hidden{display:none!important}
+small{display:block;margin-top:26px;opacity:.75;font-size:14px}
+</style>
+</head>
+<body>
+<h1 id="tTitle">Feliz Navidad</h1>
+<div class="brand" id="tBrand">RENUEVO</div>
+<p class="lead" id="lead">Tómate una foto y aparecerá en la pantalla con una tarjeta de Navidad.</p>
+
+<label class="btn gold" id="bTake">Tomar foto<input type="file" id="cam" accept="image/*" capture="user"></label>
+<label class="btn ghost" id="bPick">Elegir de mi galería<input type="file" id="gal" accept="image/*"></label>
+
+<canvas id="prev" width="1080" height="1920"></canvas>
+<button class="btn gold hidden" id="bSend">Enviar a la pantalla</button>
+<a class="btn ghost hidden" id="bDown" download="mi-tarjeta-renuevo.jpg">Guardar mi tarjeta</a>
+<button class="btn ghost hidden" id="bAgain">Tomar otra</button>
+<div id="st"></div>
+<small>Tu foto se mostrará en la pantalla del tótem durante el evento.</small>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const C = window.TOTEM || {};
+const $ = id => document.getElementById(id);
+const st = (t, cls) => { $('st').textContent = t; $('st').className = cls || ''; };
+$('tTitle').textContent = C.titulo || 'Feliz Navidad';
+$('tBrand').textContent = C.nombre || 'RENUEVO';
+const ready = C.supabaseUrl && C.supabaseKey && window.supabase;
+const sb = ready ? window.supabase.createClient(C.supabaseUrl, C.supabaseKey) : null;
+const PW = 820, PH = 900;
+let photoBlob = null;
+
+function rnd(seed){ return () => (seed = (seed*16807) % 2147483647) / 2147483647; }
+function bauble(c, x, y, r, col){
+  c.strokeStyle = '#e8c372'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, y - r); c.stroke();
+  c.fillStyle = '#c9a24e'; c.fillRect(x - r*.25, y - r - 14, r*.5, 18);
+  const g = c.createRadialGradient(x - r*.35, y - r*.35, r*.1, x, y, r);
+  g.addColorStop(0, '#fff'); g.addColorStop(.25, col); g.addColorStop(1, '#2a0408');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+}
+function holly(c, x, y, s, rot){
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
+  for (const a of [-0.5, 0.5]){
+    c.save(); c.rotate(a); c.fillStyle = '#1f6b3a';
+    c.beginPath(); c.ellipse(0, -60, 26, 60, 0, 0, 7); c.fill();
+    c.strokeStyle = '#2f8a4f'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -115); c.stroke(); c.restore();
+  }
+  c.fillStyle = '#d61f2c';
+  for (const [bx, by] of [[-12,-6],[12,-6],[0,12]]){ c.beginPath(); c.arc(bx, by, 14, 0, 7); c.fill(); }
+  c.restore();
+}
+// recorta la foto al formato del marco
+function crop(img){
+  const cv = document.createElement('canvas'); cv.width = PW; cv.height = PH;
+  const sw = img.naturalWidth, sh = img.naturalHeight, ar = PW/PH;
+  let cw = sw, ch = sw/ar; if (ch > sh){ ch = sh; cw = sh*ar; }
+  cv.getContext('2d').drawImage(img, (sw-cw)/2, (sh-ch)/2, cw, ch, 0, 0, PW, PH);
+  return cv;
+}
+async function card(photo){
+  await document.fonts.load('170px "Great Vibes"'); await document.fonts.load('700 100px Cinzel');
+  const cv = $('prev'), c = cv.getContext('2d');
+  c.setTransform(1,0,0,1,0,0); c.shadowColor = 'transparent'; c.letterSpacing = '0px';
+  const bg = c.createRadialGradient(540, 670, 100, 540, 900, 1300);
+  bg.addColorStop(0, '#a3222f'); bg.addColorStop(1, '#2e050c'); c.fillStyle = bg; c.fillRect(0, 0, 1080, 1920);
+  const R = rnd(7); c.fillStyle = 'rgba(255,255,255,.7)';
+  for (let i = 0; i < 160; i++){ c.beginPath(); c.arc(R()*1080, R()*1920, 1.5 + R()*5, 0, 7); c.fill(); }
+  const cols = ['#ffd75e','#ff5a5a','#7fe39a','#7cc4ff','#ffffff'];
+  c.strokeStyle = '#1d3b24'; c.lineWidth = 5; c.beginPath();
+  for (let x = 0; x <= 1080; x += 10) c.lineTo(x, 40 + 50*Math.sin(Math.PI*((x % 360)/360)));
+  c.stroke();
+  for (let i = 0, x = 20; x < 1080; x += 60, i++){
+    const y = 54 + 50*Math.sin(Math.PI*((x % 360)/360));
+    c.shadowColor = cols[i % 5]; c.shadowBlur = 25; c.fillStyle = cols[i % 5];
+    c.beginPath(); c.ellipse(x, y, 10, 16, 0, 0, 7); c.fill();
+  }
+  c.shadowBlur = 0;
+  bauble(c, 58, 200, 34, '#d4af37'); bauble(c, 1026, 170, 30, '#c81d2c'); bauble(c, 990, 430, 28, '#2e8b57');
+  c.textAlign = 'center'; c.fillStyle = '#e8c372';
+  c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 20; c.shadowOffsetY = 6;
+  c.font = '170px "Great Vibes"'; c.fillText(C.titulo || 'Feliz Navidad', 540, 300);
+  c.font = '700 40px Cinzel'; c.fillStyle = '#fff6e6'; c.letterSpacing = '12px'; c.fillText(C.subtitulo || '', 540, 380);
+  c.save(); c.translate(540, 1000); c.rotate(-0.025);
+  c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 50; c.shadowOffsetY = 25;
+  c.fillStyle = '#fff6e6'; c.fillRect(-450, -540, 900, 1100);
+  c.shadowColor = 'transparent';
+  c.drawImage(photo, -410, -500, PW, PH);
+  c.fillStyle = '#8e1b26'; c.font = '80px "Great Vibes"'; c.letterSpacing = '0px'; c.fillText(C.titulo || 'Feliz Navidad', 0, 500);
+  c.restore();
+  holly(c, 150, 500, 1.1, -0.6); holly(c, 930, 1480, 1.1, 2.5);
+  c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 20; c.shadowOffsetY = 6;
+  c.fillStyle = '#e8c372'; c.font = '700 110px Cinzel'; c.letterSpacing = '24px'; c.fillText(C.nombre || 'RENUEVO', 552, 1720);
+  c.fillStyle = '#fff6e6'; c.font = '400 34px Lato'; c.letterSpacing = '4px';
+  c.fillText(new Date().toLocaleDateString('es', {day:'numeric', month:'long', year:'numeric'}), 540, 1800);
+  c.letterSpacing = '0px';
+}
+function onFile(e){
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  st('Preparando tu tarjeta…');
+  const img = new Image();
+  img.onload = async () => {
+    const p = crop(img);
+    await card(p);
+    photoBlob = await new Promise(r => p.toBlob(r, 'image/jpeg', .88));
+    $('prev').style.display = 'block';
+    $('bDown').href = $('prev').toDataURL('image/jpeg', .9);
+    ['bTake','bPick'].forEach(id => $(id).classList.add('hidden'));
+    ['bSend','bDown','bAgain'].forEach(id => $(id).classList.remove('hidden'));
+    $('bSend').disabled = false; st('');
+    URL.revokeObjectURL(img.src);
+  };
+  img.onerror = () => st('No se pudo leer la foto. Prueba con otra.', 'err');
+  img.src = URL.createObjectURL(f);
+}
+$('cam').addEventListener('change', onFile);
+$('gal').addEventListener('change', onFile);
+$('bAgain').addEventListener('click', () => {
+  $('prev').style.display = 'none'; photoBlob = null; st('');
+  ['bTake','bPick'].forEach(id => $(id).classList.remove('hidden'));
+  ['bSend','bDown','bAgain'].forEach(id => $(id).classList.add('hidden'));
+});
+$('bSend').addEventListener('click', async () => {
+  if (!photoBlob) return;
+  if (!sb){ st('El tótem todavía no está configurado.', 'err'); return; }
+  $('bSend').disabled = true; st('Enviando…');
+  const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const { error } = await sb.storage.from(C.bucket || 'fotos').upload(name, photoBlob, { contentType:'image/jpeg', upsert:false });
+  if (error){ $('bSend').disabled = false; st('No se pudo enviar. Revisa tu internet e inténtalo otra vez.', 'err'); return; }
+  st('¡Listo! Mira la pantalla.', 'ok');
+  $('bSend').classList.add('hidden');
+});
+}
+</script>
+</body>
+</html>
