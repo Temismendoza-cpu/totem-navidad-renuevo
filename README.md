@@ -19,3 +19,12 @@ Las fotos se guardan en Supabase (plan gratis).
 F pantalla completa · G girar 90° · → o Espacio siguiente foto · B ocultar la foto que se ve (por si llega algo inapropiado) · R volver a mostrar las ocultas · X deja la pantalla vacía y muestra solo las fotos que lleguen desde ese momento; las anteriores siguen guardadas en Supabase.
 
 Para borrar fotos definitivamente: Supabase › Storage › fotos.
+
+## TV girado (Android TV / Fully Kiosk)
+
+Agrega `?girar=` a la dirección del tótem para que abra ya girado, sin teclado:
+
+- TV girado hacia la derecha (sentido del reloj): https://temismendoza-cpu.github.io/totem-navidad-renuevo/?girar=3
+- TV girado hacia la izquierda: https://temismendoza-cpu.github.io/totem-navidad-renuevo/?girar=1
+
+Si se ve de cabeza, usa el otro número.
