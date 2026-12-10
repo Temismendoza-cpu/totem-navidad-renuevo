@@ -46,7 +46,7 @@ small{display:block;margin-top:26px;opacity:.75;font-size:14px}
 <small>Tu foto se mostrará en la pantalla del tótem durante el evento.</small>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script>
 {
 const C = window.TOTEM || {};
@@ -108,7 +108,7 @@ async function card(photo){
   c.textAlign = 'center'; c.fillStyle = '#e8c372';
   c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 20; c.shadowOffsetY = 6;
   c.font = '170px "Great Vibes"'; c.fillText(C.titulo || 'Feliz Navidad', 540, 300);
-  c.font = '700 40px Cinzel'; c.fillStyle = '#fff6e6'; c.letterSpacing = '12px'; c.fillText(C.subtitulo || '', 540, 380);
+  c.font = '700 64px Cinzel'; c.fillStyle = '#f2d48a'; c.letterSpacing = '10px'; c.fillText(C.subtitulo || '', 545, 390);
   c.save(); c.translate(540, 1000); c.rotate(-0.025);
   c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 50; c.shadowOffsetY = 25;
   c.fillStyle = '#fff6e6'; c.fillRect(-450, -540, 900, 1100);

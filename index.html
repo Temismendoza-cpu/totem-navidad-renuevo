@@ -22,7 +22,16 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Lato,system-ui
 #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .head{position:absolute;top:80px;left:0;right:0;text-align:center}
 .head h1{font:400 160px/1 'Great Vibes',cursive;color:var(--gold);text-shadow:0 6px 24px rgba(0,0,0,.4)}
-.head p{font:700 38px Cinzel;letter-spacing:.3em;margin-top:6px}
+.head p{margin-top:0;line-height:1}
+.yr{position:relative;display:inline-block;font:700 92px/1 Cinzel;letter-spacing:.12em;padding-left:.12em;
+  background:linear-gradient(100deg,#9c7424 0%,#e8c372 22%,#fff6d0 32%,#e8c372 42%,#b8892f 60%,#fff3c4 74%,#e8c372 86%,#9c7424 100%);
+  background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 14px rgba(255,214,120,.55)) drop-shadow(0 4px 10px rgba(0,0,0,.4));animation:shine 3.5s linear infinite}
+@keyframes shine{from{background-position:120% 0}to{background-position:-130% 0}}
+.spk{position:absolute;width:var(--s);height:var(--s);left:var(--x);top:var(--y);opacity:0;animation:tw 2.4s ease-in-out infinite;animation-delay:var(--d)}
+.spk path{fill:#fff4c8}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@media (prefers-reduced-motion:reduce){.yr,.spk{animation:none}.spk{opacity:.8}}
 #frame{position:absolute;left:140px;top:360px;width:800px;height:960px;background:var(--cream);padding:34px 34px 0;border-radius:8px;box-shadow:0 30px 60px rgba(0,0,0,.45);transform:rotate(-1.5deg)}
 #ph{position:relative;width:732px;height:803px;background:#2a1a1c;overflow:hidden}
 #ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}
@@ -61,7 +70,7 @@ body.idle{cursor:none}
 <body>
 <div id="stage">
   <canvas id="snow" width="1080" height="1920"></canvas>
-  <div class="head"><h1 id="tTitle">Feliz Navidad</h1><p id="tSub">NAVIDAD 2026</p></div>
+  <div class="head"><h1 id="tTitle">Feliz Navidad</h1><p><span class="yr"><span id="tSub">2026</span><svg class="spk" style="--s:34px;--x:-30px;--y:-6px;--d:0s" viewBox="0 0 20 20"><path d="M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z"/></svg><svg class="spk" style="--s:24px;--x:28%;--y:-20px;--d:.6s" viewBox="0 0 20 20"><path d="M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z"/></svg><svg class="spk" style="--s:30px;--x:62%;--y:62px;--d:1.2s" viewBox="0 0 20 20"><path d="M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z"/></svg><svg class="spk" style="--s:38px;--x:calc(100% + 4px);--y:4px;--d:1.8s" viewBox="0 0 20 20"><path d="M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z"/></svg><svg class="spk" style="--s:20px;--x:12%;--y:70px;--d:.9s" viewBox="0 0 20 20"><path d="M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z"/></svg></span></p></div>
   <div id="frame">
     <div id="ph"><div id="empty">Aquí aparecerá tu foto</div><img id="imA" alt=""><img id="imB" alt=""></div>
     <div class="cap" id="tCap">Feliz Navidad</div>
@@ -79,7 +88,7 @@ body.idle{cursor:none}
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script>
 {
 const C = window.TOTEM || {};

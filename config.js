@@ -7,6 +7,6 @@ window.TOTEM = {
   bucket: 'fotos',
   adminEmail: 'admin@totem-renuevo.com', // usuario de Supabase Auth que puede borrar las fotos
   titulo: 'Feliz Navidad',
-  subtitulo: 'NAVIDAD 2026',
+  subtitulo: '2026',
   nombre: 'RENUEVO'
 };
