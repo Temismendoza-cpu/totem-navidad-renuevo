@@ -36,8 +36,9 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Lato,system-ui
 #qr svg{width:100%;height:100%;display:block}
 .qt h2{font:700 40px/1.15 Lato}
 .qt p{font-size:26px;line-height:1.3;margin-top:10px;opacity:.9}
-.qt{flex:1}
-.qt .rg{display:block;width:100%;max-width:480px;height:auto;margin:0 auto}
+.qt{flex:1;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;text-align:center}
+.qt .cta{font:700 40px/1.2 Lato;color:#fff;text-wrap:balance}
+.qt .rg{display:block;width:100%;max-width:440px;height:auto}
 #reset{position:absolute;inset:0;z-index:4;display:none;place-items:center;background:rgba(0,0,0,.55)}
 #reset.on{display:grid}
 #reset .box{width:760px;background:var(--cream);color:var(--deep);border-radius:30px;padding:56px;text-align:center;font-size:36px;line-height:1.35}
@@ -69,7 +70,7 @@ body.idle{cursor:none}
   <div id="setup"></div>
   <div id="qrbox">
     <div id="qr"></div>
-    <div class="qt"><img class="rg" src="logo-rg.png" alt="Renuevo de Gracia"></div>
+    <div class="qt"><div class="cta">Escanea el QR y sube tu foto</div><img class="rg" src="logo-rg.png" alt="Renuevo de Gracia"></div>
   </div>
   <div id="count"></div>
   <div id="flash"></div>
