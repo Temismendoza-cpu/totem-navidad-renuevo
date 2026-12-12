@@ -18,7 +18,7 @@ Las fotos se guardan en Supabase (plan gratis).
 
 Panel: https://temismendoza-cpu.github.io/totem-navidad-renuevo/admin.html
 
-Entra con la contraseña del administrador y elige qué se proyecta: **Fotos navideñas** (el tótem con QR) **Fotos Convención** (mismo tótem con QR, con el diseño "Somos Hijos"; el celular arma la tarjeta con ese diseño y esas fotos se guardan aparte en la carpeta `convencion/`) o **Video**. Puedes subir videos MP4 de hasta 50 MB (límite del plan gratis de Supabase), elegir cuál proyectar, borrar videos, y escoger "Ver completo" o "Llenar pantalla" y con o sin sonido. El tótem revisa el panel cada 4 segundos y cambia solo; el video se repite en bucle y respeta `?girar=`.
+Entra con la contraseña del administrador y elige qué se proyecta: **Fotos navideñas** (el tótem con QR), **Fotos Convención** (mismo tótem con QR, con el diseño "Somos Hijos"; el celular arma la tarjeta con ese diseño y esas fotos se guardan aparte en la carpeta `convencion/`) o **Video**. Puedes subir videos MP4 de hasta 50 MB (límite del plan gratis de Supabase), elegir cuál proyectar, borrar videos, y escoger "Ver completo" o "Llenar pantalla" y con o sin sonido. El tótem revisa el panel cada 4 segundos y cambia solo; el video se repite en bucle y respeta `?girar=`.
 
 Configurar una sola vez: en Supabase › SQL Editor pega [`setup-panel.sql`](setup-panel.sql) y presiona **Run** (crea la tabla `totem_estado` y la carpeta `videos`). Necesita el usuario administrador del paso "Borrar todas las fotos".
 
