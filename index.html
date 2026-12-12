@@ -74,6 +74,17 @@ body.idle{cursor:none}
 .headC .s{font:italic 400 32px/1 Lato;margin-top:14px;letter-spacing:.02em}
 #stage.conv{background:#ff6a2a url(bg-convencion.jpg) center/cover}
 #stage.conv .head{display:none}
+#rays,#sun{display:none;position:absolute;pointer-events:none}
+#stage.conv #rays,#stage.conv #sun{display:block}
+#rays{left:900px;top:260px;width:3600px;height:3600px;margin:-1800px 0 0 -1800px;
+  background:repeating-conic-gradient(from 0deg,rgba(255,214,150,.42) 0deg 4deg,rgba(255,214,150,0) 5deg 10deg);
+  -webkit-mask:radial-gradient(circle,#000 6%,rgba(0,0,0,.75) 22%,transparent 48%);mask:radial-gradient(circle,#000 6%,rgba(0,0,0,.75) 22%,transparent 48%);
+  animation:spin 90s linear infinite}
+#sun{left:900px;top:260px;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;
+  background:radial-gradient(circle,#ffd089 0%,#ffb455 45%,rgba(255,170,70,0) 70%);animation:pulse 5s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.12);opacity:1}}
+@media (prefers-reduced-motion:reduce){#rays,#sun{animation:none}}
 #stage.conv .headC{display:block}
 #stage.conv #frame{top:372px;height:950px;background:#fff;border-radius:30px;padding:28px 28px 0;transform:none;box-shadow:0 30px 70px rgba(90,20,60,.45)}
 #stage.conv #ph{width:744px;height:800px;border-radius:18px;background:#ffd9b8}
@@ -90,6 +101,7 @@ body.idle{cursor:none}
 </head>
 <body>
 <div id="stage">
+  <div id="rays"></div><div id="sun"></div>
   <canvas id="snow" width="1080" height="1920"></canvas>
   <div class="head"><h1 id="tTitle">Feliz Navidad</h1><p><span class="yr"><span id="tSub">2026</span><svg class="spk" style="--s:34px;--x:-30px;--y:-6px;--d:0s" viewBox="0 0 20 20"><path d="M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z"/></svg><svg class="spk" style="--s:24px;--x:28%;--y:-20px;--d:.6s" viewBox="0 0 20 20"><path d="M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z"/></svg><svg class="spk" style="--s:30px;--x:62%;--y:62px;--d:1.2s" viewBox="0 0 20 20"><path d="M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z"/></svg><svg class="spk" style="--s:38px;--x:calc(100% + 4px);--y:4px;--d:1.8s" viewBox="0 0 20 20"><path d="M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z"/></svg><svg class="spk" style="--s:20px;--x:12%;--y:70px;--d:.9s" viewBox="0 0 20 20"><path d="M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z"/></svg></span></p></div>
   <div class="headC"><div class="k">CONVENCIÓN 2027</div><div class="t">SO<b>MOS</b> <i>HIJOS</i></div><div class="s">29 · 30 · 31 de enero · Puerto Montt</div></div>
@@ -111,7 +123,7 @@ body.idle{cursor:none}
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <script>
 {
 const C = window.TOTEM || {};
@@ -304,6 +316,18 @@ if (!(C.supabaseUrl && C.supabaseKey && window.supabase)){
     finally { $('rYes').disabled = false; }
   };
 }
+/* se recarga solo cuando se publica una versión nueva */
+(function(){
+  let v0 = null;
+  async function chk(){
+    try {
+      const v = (await (await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim();
+      if (v0 === null) v0 = v; else if (v && v !== v0) location.reload();
+    } catch(e) {}
+    setTimeout(chk, 60000);
+  }
+  chk();
+})();
 let idleT = 0;
 addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 3000); });
 addEventListener('pointerdown', () => { if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); });

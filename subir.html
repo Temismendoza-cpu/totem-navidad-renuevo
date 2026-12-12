@@ -28,6 +28,15 @@ input[type=file]{display:none}
 .hidden{display:none!important}
 small{display:block;margin-top:26px;opacity:.75;font-size:14px}
 body.conv{background:#ff6a2a url(bg-convencion.jpg) center/cover fixed;text-shadow:0 2px 10px rgba(120,30,0,.35)}
+#rays,#sun{display:none;position:fixed;pointer-events:none;z-index:0}
+body.conv > *:not(#rays):not(#sun){position:relative;z-index:1}
+body.conv #rays,body.conv #sun{display:block}
+#rays{right:-60vmax;top:-60vmax;width:150vmax;height:150vmax;transform-origin:50% 50%;
+  background:repeating-conic-gradient(rgba(255,214,150,.42) 0deg 4deg,rgba(255,214,150,0) 5deg 10deg);
+  -webkit-mask:radial-gradient(circle,#000 6%,rgba(0,0,0,.7) 25%,transparent 50%);mask:radial-gradient(circle,#000 6%,rgba(0,0,0,.7) 25%,transparent 50%);animation:spin 90s linear infinite}
+#sun{right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#ffd089 0%,#ffb455 45%,rgba(255,170,70,0) 70%);animation:pulse 5s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 body.conv h1{font:900 italic 54px/1 Lato;color:#fff;letter-spacing:.01em}
 body.conv h1::before{content:'CONVENCIÓN 2027';display:block;font:300 normal 16px/1 Lato;letter-spacing:.5em;margin-bottom:10px}
 body.conv .gold{background:#fff;color:#ff4a1f}
@@ -35,6 +44,7 @@ body.conv .ghost{border-color:#fff}
 </style>
 </head>
 <body>
+<div id="rays"></div><div id="sun"></div>
 <h1 id="tTitle">Feliz Navidad</h1>
 <img class="rg" src="logo-rg.png?v=2" alt="Renuevo de Gracia">
 <p class="lead" id="lead">Tómate una foto y aparecerá en la pantalla con una tarjeta de Navidad.</p>
@@ -51,7 +61,7 @@ body.conv .ghost{border-color:#fff}
 <small>Tu foto se mostrará en la pantalla del tótem durante el evento.</small>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <script>
 {
 const C = window.TOTEM || {};
@@ -106,6 +116,11 @@ async function cardConv(photo){
   c.setTransform(1,0,0,1,0,0); c.shadowColor = 'transparent'; c.letterSpacing = '0px';
   if (!bgConv.complete) await new Promise(r => { bgConv.onload = bgConv.onerror = r; });
   if (bgConv.naturalWidth) c.drawImage(bgConv, 0, 0, 1080, 1920); else { c.fillStyle = '#ff6a2a'; c.fillRect(0, 0, 1080, 1920); }
+  { const cx = 900, cy = 260, g = c.createRadialGradient(cx, cy, 60, cx, cy, 1300);
+    g.addColorStop(0, 'rgba(255,214,150,.45)'); g.addColorStop(.45, 'rgba(255,214,150,.3)'); g.addColorStop(1, 'rgba(255,214,150,0)');
+    c.fillStyle = g;
+    for (let i = 0; i < 36; i++){ const a = i * Math.PI / 18, w = .035; c.beginPath(); c.moveTo(cx, cy);
+      c.lineTo(cx + 2600*Math.cos(a - w), cy + 2600*Math.sin(a - w)); c.lineTo(cx + 2600*Math.cos(a + w), cy + 2600*Math.sin(a + w)); c.fill(); } }
   c.textAlign = 'center'; c.fillStyle = '#fff';
   c.shadowColor = 'rgba(120,30,0,.45)'; c.shadowBlur = 20; c.shadowOffsetY = 4;
   c.font = '300 46px Lato'; c.letterSpacing = '24px'; c.fillText('CONVENCIÓN 2027', 552, 130);
