@@ -17,9 +17,11 @@ alter table public.totem_estado enable row level security;
 grant select on public.totem_estado to anon, authenticated;
 grant update on public.totem_estado to authenticated;
 
+drop policy if exists "totem leer estado" on public.totem_estado;
 create policy "totem leer estado" on public.totem_estado
   for select to anon, authenticated using (true);
 
+drop policy if exists "totem admin cambiar estado" on public.totem_estado;
 create policy "totem admin cambiar estado" on public.totem_estado
   for update to authenticated
   using ((auth.jwt() ->> 'email') = 'admin@totem-renuevo.com')
@@ -29,14 +31,17 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('videos', 'videos', true, 52428800, array['video/mp4', 'video/webm', 'video/quicktime'])
 on conflict (id) do nothing;
 
+drop policy if exists "totem admin ver videos" on storage.objects;
 create policy "totem admin ver videos" on storage.objects
   for select to authenticated
   using (bucket_id = 'videos' and (auth.jwt() ->> 'email') = 'admin@totem-renuevo.com');
 
+drop policy if exists "totem admin subir videos" on storage.objects;
 create policy "totem admin subir videos" on storage.objects
   for insert to authenticated
   with check (bucket_id = 'videos' and (auth.jwt() ->> 'email') = 'admin@totem-renuevo.com');
 
+drop policy if exists "totem admin borrar videos" on storage.objects;
 create policy "totem admin borrar videos" on storage.objects
   for delete to authenticated
   using (bucket_id = 'videos' and (auth.jwt() ->> 'email') = 'admin@totem-renuevo.com');
