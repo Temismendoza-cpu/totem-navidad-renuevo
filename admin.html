@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel del tótem · Renuevo</title>
+<meta name="claude:search" content="Panel administrador del tótem Renuevo: con usuario y contraseña elige qué se proyecta en la pantalla, las fotos navideñas o un video subido desde el panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#8e1b26;--deep:#3d0710;--gold:#e8c372;--cream:#fff6e6;--ok:#9ff0b4;--err:#ffb3b3}
+*{box-sizing:border-box;margin:0}
+html{background:var(--deep)}
+body{min-height:100vh;background:radial-gradient(120% 70% at 50% 0%,var(--red),var(--deep)) fixed;color:var(--cream);font:17px/1.5 Lato,system-ui,sans-serif;padding:24px 16px 60px}
+main{max-width:620px;margin:0 auto}
+h1{font:400 56px/1 'Great Vibes',cursive;color:var(--gold);text-align:center}
+.sub{text-align:center;opacity:.8;margin:4px 0 20px}
+.card{background:rgba(0,0,0,.28);border:2px solid rgba(232,195,114,.55);border-radius:22px;padding:22px;margin-top:18px}
+h2{font:700 20px Lato;color:var(--gold);margin-bottom:12px}
+.now{font-size:20px}
+.now b{color:var(--gold)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{min-height:110px;border-radius:18px;border:3px solid var(--gold);background:transparent;color:var(--cream);font:700 20px Lato;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px}
+.mode span{font-size:34px;line-height:1}
+.mode.on{background:var(--gold);color:var(--deep)}
+.mode:disabled{opacity:.45;cursor:default}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:30px;border:2px solid var(--gold);background:transparent;color:var(--cream);font:700 16px Lato;cursor:pointer;text-decoration:none}
+.btn.gold{background:var(--gold);color:var(--deep)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+.btn.del{border-color:var(--err);color:var(--err)}
+.btn:disabled{opacity:.5;cursor:default}
+input[type=password]{width:100%;font:18px Lato;padding:14px 16px;border:2px solid var(--gold);border-radius:14px;background:#fff;color:#222;margin:6px 0 14px}
+input[type=file]{display:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.opts{display:grid;gap:12px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.seg{display:inline-flex;border:2px solid var(--gold);border-radius:30px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--cream);font:700 14px Lato;padding:10px 14px;cursor:pointer}
+.seg button.on{background:var(--gold);color:var(--deep)}
+.tip{font-size:14px;opacity:.8;margin-top:10px}
+.bar{height:12px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:12px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.vids{display:grid;gap:12px;margin-top:14px}
+.vid{display:flex;gap:12px;align-items:center;background:rgba(0,0,0,.25);border-radius:14px;padding:10px;border:2px solid transparent}
+.vid.on{border-color:var(--gold)}
+.vid video{width:96px;height:96px;object-fit:cover;border-radius:10px;background:#000;flex:none}
+.vid .info{flex:1;min-width:0}
+.vid .name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vid .meta{font-size:13px;opacity:.75}
+.vid .acts{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.pill{display:inline-block;background:var(--gold);color:var(--deep);font:700 12px Lato;border-radius:20px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+#msg{min-height:26px;margin-top:14px;font-weight:700;text-align:center}
+#msg.ok{color:var(--ok)}#msg.err{color:var(--err)}
+.hidden{display:none!important}
+footer{text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<main>
+<h1>Panel del tótem</h1>
+<p class="sub">Elige qué se proyecta en la pantalla. El tótem cambia solo en unos segundos.</p>
+
+<section class="card" id="login">
+  <h2>Entrar como administrador</h2>
+  <form id="fLogin">
+    <label for="pass">Contraseña</label>
+    <input id="pass" type="password" autocomplete="current-password" required>
+    <button class="btn gold" id="bLogin">Entrar</button>
+  </form>
+</section>
+
+<div id="panel" class="hidden">
+  <section class="card">
+    <h2>Proyectando ahora</h2>
+    <p class="now" id="now">Cargando…</p>
+  </section>
+
+  <section class="card">
+    <h2>¿Qué quieres proyectar?</h2>
+    <div class="modes">
+      <button class="mode" id="mFotos"><span>📸</span>Fotos navideñas</button>
+      <button class="mode" id="mVideo"><span>🎬</span>Video</button>
+    </div>
+    <p class="tip" id="vTip">Para proyectar un video primero súbelo abajo y toca “Proyectar”.</p>
+  </section>
+
+  <section class="card">
+    <h2>Videos</h2>
+    <div class="row">
+      <label class="btn gold" id="bPick">Subir video<input type="file" id="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov"></label>
+    </div>
+    <p class="tip">MP4 de hasta 50 MB. Lo más seguro para el TV es MP4 (H.264), vertical 1080×1920. Los videos de iPhone en HEVC pueden no verse en el TV; si pasa, expórtalo como “Más compatible”.</p>
+    <div class="bar" id="bar"><i id="barI"></i></div>
+    <div class="vids" id="vids"></div>
+  </section>
+
+  <section class="card">
+    <h2>Opciones del video</h2>
+    <div class="opts">
+      <div class="opt"><span>Tamaño</span><div class="seg" id="segAjuste"><button data-v="contain">Ver completo</button><button data-v="cover">Llenar pantalla</button></div></div>
+      <div class="opt"><span>Sonido</span><div class="seg" id="segSonido"><button data-v="false">Sin sonido</button><button data-v="true">Con sonido</button></div></div>
+    </div>
+    <p class="tip">“Con sonido” solo funciona si el navegador del TV permite reproducir audio automático; si no lo permite, el video sigue sin sonido.</p>
+  </section>
+
+  <footer class="row" style="justify-content:center">
+    <a class="btn" href="./" target="_blank" rel="noopener">Abrir el tótem</a>
+    <button class="btn" id="bOut">Cerrar sesión</button>
+  </footer>
+</div>
+<div id="msg"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
+<script src="config.js?v=4"></script>
+<script>
+{
+const C = window.TOTEM || {};
+const $ = id => document.getElementById(id);
+const msg = (t, cls) => { $('msg').textContent = t || ''; $('msg').className = cls || ''; };
+const VB = C.videoBucket || 'videos', MAX = 50 * 1024 * 1024;
+if (!(C.supabaseUrl && C.supabaseKey && window.supabase)) { msg('Falta configurar Supabase en config.js.', 'err'); throw 0; }
+const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey);
+let estado = null, videos = [];
+
+const urlOf = n => sb.storage.from(VB).getPublicUrl(n).data.publicUrl;
+const pretty = n => n.replace(/^\d+-/, '').replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+const mb = b => b ? (b / 1048576).toFixed(1) + ' MB' : '';
+
+async function start(){
+  const { data } = await sb.auth.getSession();
+  if (data.session) enter(); else { $('login').classList.remove('hidden'); $('pass').focus(); }
+}
+$('fLogin').onsubmit = async e => {
+  e.preventDefault();
+  if (!C.adminEmail) return msg('Falta adminEmail en config.js.', 'err');
+  $('bLogin').disabled = true; msg('Verificando…');
+  const r = await sb.auth.signInWithPassword({ email: C.adminEmail, password: $('pass').value });
+  $('bLogin').disabled = false;
+  if (r.error) return msg('Contraseña incorrecta.', 'err');
+  $('pass').value = ''; msg(''); enter();
+};
+$('bOut').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+async function enter(){
+  $('login').classList.add('hidden'); $('panel').classList.remove('hidden');
+  await Promise.all([loadEstado(), loadVideos()]);
+  render();
+}
+async function loadEstado(){
+  const { data, error } = await sb.from('totem_estado').select('*').eq('id', 1).maybeSingle();
+  if (error || !data){ msg('No encuentro la tabla del panel. Ejecuta setup-panel.sql en Supabase (ver README).', 'err'); estado = null; return; }
+  estado = data;
+}
+async function loadVideos(){
+  const { data, error } = await sb.storage.from(VB).list('', { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
+  if (error){ msg('No pude leer los videos: ' + error.message, 'err'); videos = []; return; }
+  videos = (data || []).filter(f => f.id);
+}
+async function setEstado(patch, okText){
+  if (!estado) return msg('Primero ejecuta setup-panel.sql en Supabase.', 'err');
+  msg('Guardando…');
+  const { data, error } = await sb.from('totem_estado').update({ ...patch, actualizado: new Date().toISOString() }).eq('id', 1).select().maybeSingle();
+  if (error || !data) return msg('No se pudo guardar' + (error ? ': ' + error.message : '. Revisa que hayas entrado como administrador.'), 'err');
+  estado = data; render(); msg(okText || 'Listo. El tótem cambia en unos segundos.', 'ok');
+}
+
+function render(){
+  const e = estado || {};
+  const vid = e.video && videos.some(v => v.name === e.video) ? e.video : null;
+  $('now').innerHTML = !estado ? '—' : e.modo === 'video' && vid
+    ? `<b>Video:</b> ${esc(pretty(vid))}` : '<b>Fotos navideñas</b> con el código QR';
+  $('mFotos').classList.toggle('on', e.modo !== 'video' || !vid);
+  $('mVideo').classList.toggle('on', e.modo === 'video' && !!vid);
+  $('mVideo').disabled = !videos.length;
+  $('vTip').classList.toggle('hidden', !!videos.length);
+  for (const b of $('segAjuste').children) b.classList.toggle('on', b.dataset.v === (e.ajuste || 'contain'));
+  for (const b of $('segSonido').children) b.classList.toggle('on', b.dataset.v === String(!!e.sonido));
+  $('vids').innerHTML = '';
+  for (const v of videos){
+    const live = e.modo === 'video' && e.video === v.name;
+    const d = document.createElement('div'); d.className = 'vid' + (live ? ' on' : '');
+    d.innerHTML = `<video muted playsinline preload="metadata" src="${urlOf(v.name)}#t=0.5"></video>
+      <div class="info"><div class="name">${esc(pretty(v.name))}${live ? '<span class="pill">En pantalla</span>' : ''}</div>
+      <div class="meta">${mb(v.metadata && v.metadata.size)}</div>
+      <div class="acts"><button class="btn sm gold">${live ? 'Proyectando' : 'Proyectar'}</button><button class="btn sm del">Borrar</button></div></div>`;
+    const [bPlay, bDel] = d.querySelectorAll('button');
+    bPlay.disabled = live;
+    bPlay.onclick = () => setEstado({ modo: 'video', video: v.name }, 'Listo. El video aparece en el tótem en unos segundos.');
+    bDel.onclick = () => delVideo(v.name);
+    $('vids').appendChild(d);
+  }
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+
+$('mFotos').onclick = () => setEstado({ modo: 'fotos' }, 'Listo. Vuelven las fotos navideñas en unos segundos.');
+$('mVideo').onclick = () => {
+  const v = (estado && videos.find(x => x.name === estado.video)) || videos[0];
+  if (v) setEstado({ modo: 'video', video: v.name }, 'Listo. El video aparece en el tótem en unos segundos.');
+};
+$('segAjuste').onclick = e => { const v = e.target.dataset.v; if (v) setEstado({ ajuste: v }); };
+$('segSonido').onclick = e => { const v = e.target.dataset.v; if (v) setEstado({ sonido: v === 'true' }); };
+
+async function delVideo(name){
+  if (!confirm('¿Borrar este video para siempre?')) return;
+  if (estado && estado.video === name) await setEstado({ modo: 'fotos', video: null }, '');
+  const { data, error } = await sb.storage.from(VB).remove([name]);
+  if (error || !data || !data.length) return msg('No se pudo borrar el video' + (error ? ': ' + error.message : '.'), 'err');
+  await loadVideos(); render(); msg('Video borrado.', 'ok');
+}
+
+$('file').onchange = async () => {
+  const f = $('file').files[0]; $('file').value = '';
+  if (!f) return;
+  if (f.size > MAX) return msg(`El video pesa ${mb(f.size)}. El máximo es 50 MB: recórtalo o expórtalo en menor calidad.`, 'err');
+  const type = f.type || (/\.mov$/i.test(f.name) ? 'video/quicktime' : /\.webm$/i.test(f.name) ? 'video/webm' : 'video/mp4');
+  const ext = (f.name.match(/\.(mp4|webm|mov|m4v)$/i) || ['', 'mp4'])[1].toLowerCase();
+  const base = f.name.replace(/\.[^.]+$/, '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'video';
+  const name = `${Date.now()}-${base}.${ext}`;
+  const { data: s } = await sb.auth.getSession();
+  if (!s.session) return location.reload();
+  $('bPick').classList.add('hidden'); $('bar').style.display = 'block'; $('barI').style.width = '0';
+  msg('Subiendo… 0%');
+  const ok = await new Promise(res => {
+    const x = new XMLHttpRequest();
+    x.open('POST', `${C.supabaseUrl}/storage/v1/object/${VB}/${encodeURIComponent(name)}`);
+    x.setRequestHeader('Authorization', 'Bearer ' + s.session.access_token);
+    x.setRequestHeader('apikey', C.supabaseKey);
+    x.setRequestHeader('Content-Type', type);
+    x.setRequestHeader('x-upsert', 'false');
+    x.setRequestHeader('cache-control', 'max-age=3600');
+    x.upload.onprogress = e => { if (e.lengthComputable){ const p = Math.round(e.loaded / e.total * 100); $('barI').style.width = p + '%'; msg(`Subiendo… ${p}%`); } };
+    x.onload = () => {
+      if (x.status >= 200 && x.status < 300) return res(true);
+      let t = x.responseText; try { t = JSON.parse(t).message || t; } catch(e) {}
+      msg('No se pudo subir: ' + t, 'err'); res(false);
+    };
+    x.onerror = () => { msg('Se cortó la conexión al subir. Intenta de nuevo.', 'err'); res(false); };
+    x.send(f);
+  });
+  $('bPick').classList.remove('hidden'); $('bar').style.display = 'none';
+  if (!ok) return;
+  await loadVideos(); render();
+  msg('Video subido. Toca “Proyectar” para mostrarlo en el tótem.', 'ok');
+};
+
+start();
+}
+</script>
+</body>
+</html>
