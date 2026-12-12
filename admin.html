@@ -107,7 +107,7 @@ footer{text-align:center;margin-top:26px}
   </section>
 
   <footer class="row" style="justify-content:center">
-    <a class="btn" href="./" target="_blank" rel="noopener">Abrir el tótem</a>
+    <a class="btn" id="bOpen" href="./" target="_blank" rel="noopener">Abrir el tótem</a>
     <button class="btn" id="bOut">Cerrar sesión</button>
   </footer>
 </div>
@@ -250,6 +250,7 @@ $('file').onchange = async () => {
   msg('Video subido. Toca “Proyectar” para mostrarlo en el tótem.', 'ok');
 };
 
+$('bOpen').onclick = () => { $('bOpen').href = './?v=' + Date.now(); };
 start();
 }
 </script>
