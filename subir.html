@@ -6,7 +6,7 @@
 <title>Sube tu foto · Renuevo</title>
 <meta name="claude:search" content="Página para el celular: tómate una foto, se coloca en una tarjeta de Navidad roja y dorada y se envía a la pantalla del tótem. También permite descargar la tarjeta.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@500;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@500;700&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400;1,900&display=swap" rel="stylesheet">
 <style>
 :root{--red:#8e1b26;--deep:#3d0710;--gold:#e8c372;--cream:#fff6e6}
 *{box-sizing:border-box;margin:0}
@@ -27,6 +27,11 @@ input[type=file]{display:none}
 #st.ok{color:#9ff0b4}#st.err{color:#ffb3b3}
 .hidden{display:none!important}
 small{display:block;margin-top:26px;opacity:.75;font-size:14px}
+body.conv{background:#ff6a2a url(bg-convencion.jpg) center/cover fixed;text-shadow:0 2px 10px rgba(120,30,0,.35)}
+body.conv h1{font:900 italic 54px/1 Lato;color:#fff;letter-spacing:.01em}
+body.conv h1::before{content:'CONVENCIÓN 2027';display:block;font:300 normal 16px/1 Lato;letter-spacing:.5em;margin-bottom:10px}
+body.conv .gold{background:#fff;color:#ff4a1f}
+body.conv .ghost{border-color:#fff}
 </style>
 </head>
 <body>
@@ -46,7 +51,7 @@ small{display:block;margin-top:26px;opacity:.75;font-size:14px}
 <small>Tu foto se mostrará en la pantalla del tótem durante el evento.</small>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <script>
 {
 const C = window.TOTEM || {};
@@ -57,7 +62,15 @@ const logoRG = new Image(); logoRG.src = 'logo-rg.png?v=2';
 const ready = C.supabaseUrl && C.supabaseKey && window.supabase;
 const sb = ready ? window.supabase.createClient(C.supabaseUrl, C.supabaseKey) : null;
 const PW = 820, PH = 900;
-let photoBlob = null, cardBlob = null, outUrl = '';
+let photoBlob = null, cardBlob = null, outUrl = '', conv = false;
+const bgConv = new Image(); bgConv.src = 'bg-convencion.jpg';
+if (sb) sb.from('totem_estado').select('modo').eq('id', 1).maybeSingle().then(({ data }) => {
+  if (!data || data.modo !== 'convencion') return;
+  conv = true; document.body.classList.add('conv'); document.title = 'Sube tu foto · Somos Hijos';
+  $('tTitle').textContent = 'SOMOS HIJOS';
+  $('lead').textContent = 'Tómate una foto y aparecerá en la pantalla de la Convención.';
+  document.querySelector('small').textContent = 'Tu foto se mostrará en la pantalla del tótem durante la Convención.';
+}, () => {});
 
 function rnd(seed){ return () => (seed = (seed*16807) % 2147483647) / 2147483647; }
 function bauble(c, x, y, r, col){
@@ -86,7 +99,38 @@ function crop(img){
   cv.getContext('2d').drawImage(img, (sw-cw)/2, (sh-ch)/2, cw, ch, 0, 0, PW, PH);
   return cv;
 }
+function rrect(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x+r, y); c.arcTo(x+w, y, x+w, y+h, r); c.arcTo(x+w, y+h, x, y+h, r); c.arcTo(x, y+h, x, y, r); c.arcTo(x, y, x+w, y, r); c.closePath(); }
+async function cardConv(photo){
+  await document.fonts.load('900 italic 100px Lato'); await document.fonts.load('300 100px Lato'); await document.fonts.load('900 100px Lato'); await document.fonts.load('italic 400 32px Lato');
+  const cv = $('prev'), c = cv.getContext('2d');
+  c.setTransform(1,0,0,1,0,0); c.shadowColor = 'transparent'; c.letterSpacing = '0px';
+  if (!bgConv.complete) await new Promise(r => { bgConv.onload = bgConv.onerror = r; });
+  if (bgConv.naturalWidth) c.drawImage(bgConv, 0, 0, 1080, 1920); else { c.fillStyle = '#ff6a2a'; c.fillRect(0, 0, 1080, 1920); }
+  c.textAlign = 'center'; c.fillStyle = '#fff';
+  c.shadowColor = 'rgba(120,30,0,.45)'; c.shadowBlur = 20; c.shadowOffsetY = 4;
+  c.font = '300 46px Lato'; c.letterSpacing = '24px'; c.fillText('CONVENCIÓN 2027', 552, 130);
+  c.letterSpacing = '0px'; c.textAlign = 'left';
+  const parts = [['300 140px Lato','SO'],['900 140px Lato','MOS '],['900 italic 140px Lato','HIJOS']];
+  let w = 0; for (const [f, t] of parts){ c.font = f; w += c.measureText(t).width; }
+  let x = 540 - w/2; for (const [f, t] of parts){ c.font = f; c.fillText(t, x, 290); x += c.measureText(t).width; }
+  c.textAlign = 'center';
+  c.font = 'italic 400 32px Lato'; c.fillText('DISEÑO · PATERNIDAD · REINO · GOBIERNO', 540, 350);
+  c.save(); c.translate(540, 950);
+  c.shadowColor = 'rgba(90,20,60,.45)'; c.shadowBlur = 50; c.shadowOffsetY = 25;
+  c.fillStyle = '#fff'; rrect(c, -450, -530, 900, 1090, 34); c.fill();
+  c.shadowColor = 'transparent';
+  c.save(); rrect(c, -410, -490, PW, PH, 22); c.clip(); c.drawImage(photo, -410, -490, PW, PH); c.restore();
+  c.fillStyle = '#ff5a1f'; c.font = '900 italic 72px Lato'; c.fillText('Somos Hijos', 0, 500);
+  c.restore();
+  c.shadowColor = 'rgba(120,30,0,.45)'; c.shadowBlur = 20; c.shadowOffsetY = 4;
+  if (!logoRG.complete) await new Promise(r => { logoRG.onload = logoRG.onerror = r; });
+  if (logoRG.naturalWidth){ const lw = 620, lh = lw*logoRG.naturalHeight/logoRG.naturalWidth; c.drawImage(logoRG, 540 - lw/2, 1580, lw, lh); }
+  c.fillStyle = '#fff'; c.font = '700 36px Lato'; c.letterSpacing = '3px';
+  c.fillText('29 · 30 · 31 DE ENERO · PUERTO MONTT', 540, 1840);
+  c.letterSpacing = '0px';
+}
 async function card(photo){
+  if (conv) return cardConv(photo);
   await document.fonts.load('170px "Great Vibes"'); await document.fonts.load('700 100px Cinzel');
   const cv = $('prev'), c = cv.getContext('2d');
   c.setTransform(1,0,0,1,0,0); c.shadowColor = 'transparent'; c.letterSpacing = '0px';
@@ -152,7 +196,7 @@ $('bAgain').addEventListener('click', () => {
 });
 $('bDown').addEventListener('click', async () => {
   if (!cardBlob) return;
-  const file = new File([cardBlob], 'tarjeta-navidad-renuevo.jpg', { type:'image/jpeg' });
+  const file = new File([cardBlob], conv ? 'somos-hijos-2027.jpg' : 'tarjeta-navidad-renuevo.jpg', { type:'image/jpeg' });
   if (navigator.canShare && navigator.canShare({ files:[file] })){
     st('En el menú elige "Guardar imagen".');
     try { await navigator.share({ files:[file] }); st('¡Listo!', 'ok'); return; }
@@ -166,7 +210,7 @@ $('bSend').addEventListener('click', async () => {
   if (!photoBlob) return;
   if (!sb){ st('El tótem todavía no está configurado.', 'err'); return; }
   $('bSend').disabled = true; st('Enviando…');
-  const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const name = `${conv ? 'convencion/' : ''}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
   const { error } = await sb.storage.from(C.bucket || 'fotos').upload(name, photoBlob, { contentType:'image/jpeg', upsert:false });
   if (error){ $('bSend').disabled = false; st('No se pudo enviar. Revisa tu internet e inténtalo otra vez.', 'err'); return; }
   st('¡Listo! Mira la pantalla.', 'ok');

@@ -20,7 +20,8 @@ h1{font:400 56px/1 'Great Vibes',cursive;color:var(--gold);text-align:center}
 h2{font:700 20px Lato;color:var(--gold);margin-bottom:12px}
 .now{font-size:20px}
 .now b{color:var(--gold)}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:480px){.modes{grid-template-columns:1fr}}
 .mode{min-height:110px;border-radius:18px;border:3px solid var(--gold);background:transparent;color:var(--cream);font:700 20px Lato;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px}
 .mode span{font-size:34px;line-height:1}
 .mode.on{background:var(--gold);color:var(--deep)}
@@ -79,7 +80,8 @@ footer{text-align:center;margin-top:26px}
   <section class="card">
     <h2>¿Qué quieres proyectar?</h2>
     <div class="modes">
-      <button class="mode" id="mFotos"><span>📸</span>Fotos navideñas</button>
+      <button class="mode" id="mFotos"><span>🎄</span>Fotos Navidad</button>
+      <button class="mode" id="mConv"><span>☀️</span>Fotos Convención</button>
       <button class="mode" id="mVideo"><span>🎬</span>Video</button>
     </div>
     <p class="tip" id="vTip">Para proyectar un video primero súbelo abajo y toca “Proyectar”.</p>
@@ -113,7 +115,7 @@ footer{text-align:center;margin-top:26px}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <script>
 {
 const C = window.TOTEM || {};
@@ -169,9 +171,11 @@ async function setEstado(patch, okText){
 function render(){
   const e = estado || {};
   const vid = e.video && videos.some(v => v.name === e.video) ? e.video : null;
-  $('now').innerHTML = !estado ? '—' : e.modo === 'video' && vid
-    ? `<b>Video:</b> ${esc(pretty(vid))}` : '<b>Fotos navideñas</b> con el código QR';
-  $('mFotos').classList.toggle('on', e.modo !== 'video' || !vid);
+  const isVid = e.modo === 'video' && !!vid, isConv = e.modo === 'convencion';
+  $('now').innerHTML = !estado ? '—' : isVid ? `<b>Video:</b> ${esc(pretty(vid))}`
+    : isConv ? '<b>Fotos Convención “Somos Hijos”</b> con el código QR' : '<b>Fotos navideñas</b> con el código QR';
+  $('mFotos').classList.toggle('on', !isVid && !isConv);
+  $('mConv').classList.toggle('on', isConv);
   $('mVideo').classList.toggle('on', e.modo === 'video' && !!vid);
   $('mVideo').disabled = !videos.length;
   $('vTip').classList.toggle('hidden', !!videos.length);
@@ -195,6 +199,7 @@ function render(){
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 
 $('mFotos').onclick = () => setEstado({ modo: 'fotos' }, 'Listo. Vuelven las fotos navideñas en unos segundos.');
+$('mConv').onclick = () => setEstado({ modo: 'convencion' }, 'Listo. El diseño de la Convención aparece en unos segundos.');
 $('mVideo').onclick = () => {
   const v = (estado && videos.find(x => x.name === estado.video)) || videos[0];
   if (v) setEstado({ modo: 'video', video: v.name }, 'Listo. El video aparece en el tótem en unos segundos.');

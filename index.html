@@ -6,7 +6,7 @@
 <title>Tótem Navidad Renuevo</title>
 <meta name="claude:search" content="Pantalla vertical de tótem navideño. Muestra un código QR; las personas lo escanean con su celular, se toman una foto y la foto aparece sola en la pantalla dentro de un marco tipo polaroid rojo y dorado con Feliz Navidad y Renuevo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@500;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@500;700&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400;1,900&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: festiva y cálida, legible desde lejos.
@@ -65,6 +65,24 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Lato,system-ui
 #flash.go{animation:fl .7s ease-out}
 @keyframes fl{0%{opacity:.9}100%{opacity:0}}
 body.idle{cursor:none}
+/* diseño Convención 2027 "Somos Hijos" */
+.headC{display:none;position:absolute;top:56px;left:0;right:0;text-align:center;color:#fff;text-shadow:0 4px 20px rgba(120,30,0,.45)}
+.headC .k{font:300 50px/1 Lato;letter-spacing:.55em;padding-left:.55em}
+.headC .t{font:300 156px/1 Lato;letter-spacing:-.01em;margin-top:14px}
+.headC .t b{font-weight:900}
+.headC .t i{font-weight:900}
+.headC .s{font:italic 400 32px/1 Lato;margin-top:14px;letter-spacing:.02em}
+#stage.conv{background:#ff6a2a url(bg-convencion.jpg) center/cover}
+#stage.conv .head{display:none}
+#stage.conv .headC{display:block}
+#stage.conv #frame{top:372px;height:950px;background:#fff;border-radius:30px;padding:28px 28px 0;transform:none;box-shadow:0 30px 70px rgba(90,20,60,.45)}
+#stage.conv #ph{width:744px;height:800px;border-radius:18px;background:#ffd9b8}
+#stage.conv #empty{font:900 italic 70px/1.15 Lato;color:#ff5a1f}
+#stage.conv .cap{font:900 italic 64px/122px Lato;color:#ff5a1f;letter-spacing:.01em}
+#stage.conv .cap::first-letter{color:#ff5a1f}
+#stage.conv #badge{background:#fff;color:#ff4a1f}
+#stage.conv #qrbox{background:rgba(255,255,255,.16);border-color:#fff;backdrop-filter:blur(6px)}
+#stage.conv #count{font-weight:700;opacity:.9;text-shadow:0 2px 10px rgba(0,0,0,.3)}
 #vid{position:absolute;inset:0;z-index:5;width:100%;height:100%;background:#000;object-fit:contain;display:none}
 #vid.on{display:block}
 #vid.cover{object-fit:cover}
@@ -74,6 +92,7 @@ body.idle{cursor:none}
 <div id="stage">
   <canvas id="snow" width="1080" height="1920"></canvas>
   <div class="head"><h1 id="tTitle">Feliz Navidad</h1><p><span class="yr"><span id="tSub">2026</span><svg class="spk" style="--s:34px;--x:-30px;--y:-6px;--d:0s" viewBox="0 0 20 20"><path d="M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z"/></svg><svg class="spk" style="--s:24px;--x:28%;--y:-20px;--d:.6s" viewBox="0 0 20 20"><path d="M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z"/></svg><svg class="spk" style="--s:30px;--x:62%;--y:62px;--d:1.2s" viewBox="0 0 20 20"><path d="M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z"/></svg><svg class="spk" style="--s:38px;--x:calc(100% + 4px);--y:4px;--d:1.8s" viewBox="0 0 20 20"><path d="M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z"/></svg><svg class="spk" style="--s:20px;--x:12%;--y:70px;--d:.9s" viewBox="0 0 20 20"><path d="M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z"/></svg></span></p></div>
+  <div class="headC"><div class="k">CONVENCIÓN 2027</div><div class="t">SO<b>MOS</b> <i>HIJOS</i></div><div class="s">29 · 30 · 31 de enero · Puerto Montt</div></div>
   <div id="frame">
     <div id="ph"><div id="empty">Aquí aparecerá tu foto</div><img id="imA" alt=""><img id="imB" alt=""></div>
     <div class="cap" id="tCap">Feliz Navidad</div>
@@ -92,7 +111,7 @@ body.idle{cursor:none}
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <script>
 {
 const C = window.TOTEM || {};
@@ -128,9 +147,9 @@ const sx = $('snow').getContext('2d');
 const logo = new Image(); logo.src = 'logo.png';
 const flakes = Array.from({length:70}, () => { const s = 16 + Math.random()*30; return {x:Math.random()*1080, y:Math.random()*1920, s, v:.6 + s/28, d:Math.random()*6, a:Math.random()*6, spin:(Math.random()-.5)*.02, o:.45 + Math.random()*.45}; });
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let videoOn = false;
+let videoOn = false, tema = 'navidad';
 (function snow(){
-  if (videoOn){ requestAnimationFrame(snow); return; }
+  if (videoOn || tema !== 'navidad'){ sx.clearRect(0,0,1080,1920); requestAnimationFrame(snow); return; }
   sx.clearRect(0,0,1080,1920);
   if (logo.complete && logo.naturalWidth){
     for (const f of flakes){
@@ -149,7 +168,7 @@ if (!(C.supabaseUrl && C.supabaseKey && window.supabase)){
 } else {
   const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey);
   const bucket = C.bucket || 'fotos';
-  let list = [], seen = null, queue = [], idx = 0, cur = null, timer = 0, front = 'imA', showingNew = false;
+  let pool = '', list = [], seen = null, queue = [], idx = 0, cur = null, timer = 0, front = 'imA', showingNew = false;
 
   const urlOf = n => sb.storage.from(bucket).getPublicUrl(n).data.publicUrl;
   const visible = () => list.filter(n => !hidden.includes(n));
@@ -177,9 +196,10 @@ if (!(C.supabaseUrl && C.supabaseKey && window.supabase)){
     show(v[idx], false); timer = setTimeout(next, CYCLE);
   }
   async function poll(){
-    const { data, error } = await sb.storage.from(bucket).list('', { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
-    if (!error && data){
-      const names = data.filter(f => f.id && /\.(jpe?g|png|webp)$/i.test(f.name)).map(f => f.name);
+    const P = pool;
+    const { data, error } = await sb.storage.from(bucket).list(P, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
+    if (!error && data && P === pool){
+      const names = data.filter(f => f.id && /\.(jpe?g|png|webp)$/i.test(f.name)).map(f => P ? P + '/' + f.name : f.name);
       if (seen === null){
         seen = new Set(names); list = names; idx = -1; next();
       } else {
@@ -191,11 +211,19 @@ if (!(C.supabaseUrl && C.supabaseKey && window.supabase)){
         if (fresh.length){ queue.push(...fresh.reverse()); if (!showingNew) next(); }
       }
       const n = visible().length;
-      $('count').textContent = n ? `${n} foto${n === 1 ? '' : 's'} esta Navidad` : '';
+      $('count').textContent = n ? `${n} foto${n === 1 ? '' : 's'} ${pool ? 'en la Convención' : 'esta Navidad'}` : '';
     }
     setTimeout(poll, POLL);
   }
   poll();
+  function setTema(t){
+    if (t === tema) return;
+    tema = t; stage.classList.toggle('conv', t === 'convencion');
+    pool = t === 'convencion' ? 'convencion' : '';
+    $('tCap').textContent = t === 'convencion' ? 'Somos Hijos' : (C.titulo || 'Feliz Navidad');
+    clearTimeout(timer); list = []; seen = null; queue = []; cur = null; showingNew = false;
+    $('imA').classList.remove('on'); $('imB').classList.remove('on'); $('empty').style.display = 'grid'; $('count').textContent = '';
+  }
 
   /* panel administrador: qué se proyecta (tabla totem_estado) */
   const vid = $('vid'), VB = C.videoBucket || 'videos';
@@ -218,7 +246,7 @@ if (!(C.supabaseUrl && C.supabaseKey && window.supabase)){
   async function pollEstado(){
     try {
       const { data, error } = await sb.from('totem_estado').select('modo,video,ajuste,sonido').eq('id', 1).maybeSingle();
-      if (!error) setVideo(data);
+      if (!error){ setVideo(data); if (data && data.modo !== 'video') setTema(data.modo === 'convencion' ? 'convencion' : 'navidad'); }
     } catch(e) {}
     setTimeout(pollEstado, POLL);
   }
@@ -259,9 +287,9 @@ if (!(C.supabaseUrl && C.supabaseKey && window.supabase)){
       }
       let total = 0;
       for (let i = 0; i < 50; i++){
-        const l = await sb.storage.from(bucket).list('', { limit: 100 });
+        const l = await sb.storage.from(bucket).list(pool, { limit: 100 });
         if (l.error) throw l.error;
-        const names = (l.data || []).filter(f => f.id).map(f => f.name);
+        const names = (l.data || []).filter(f => f.id).map(f => pool ? pool + '/' + f.name : f.name);
         if (!names.length) break;
         msg(`Borrando… ${total}`);
         const d = await sb.storage.from(bucket).remove(names);

@@ -5,7 +5,7 @@
 
 create table if not exists public.totem_estado (
   id int primary key default 1 check (id = 1),
-  modo text not null default 'fotos' check (modo in ('fotos', 'video')),
+  modo text not null default 'fotos' check (modo in ('fotos', 'convencion', 'video')),
   video text,
   ajuste text not null default 'contain' check (ajuste in ('contain', 'cover')),
   sonido boolean not null default false,
@@ -45,3 +45,7 @@ drop policy if exists "totem admin borrar videos" on storage.objects;
 create policy "totem admin borrar videos" on storage.objects
   for delete to authenticated
   using (bucket_id = 'videos' and (auth.jwt() ->> 'email') = 'admin@totem-renuevo.com');
+
+-- Modo "convencion" (diseño Somos Hijos) para tablas creadas antes de agregarlo.
+alter table public.totem_estado drop constraint if exists totem_estado_modo_check;
+alter table public.totem_estado add constraint totem_estado_modo_check check (modo in ('fotos', 'convencion', 'video'));
