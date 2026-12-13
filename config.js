@@ -8,5 +8,6 @@ window.TOTEM = {
   adminEmail: 'admin@totem-renuevo.com', // usuario de Supabase Auth que puede borrar las fotos
   titulo: 'Feliz Navidad',
   subtitulo: '2026',
+  pie: 'Tiempos sin precedentes', // texto bajo la foto (diseño Navidad)
   nombre: 'RENUEVO'
 };

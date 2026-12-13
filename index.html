@@ -37,7 +37,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Lato,system-ui
 #ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}
 #ph img.on{opacity:1}
 #empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:400 90px/1.1 'Great Vibes';color:var(--gold);padding:40px}
-.cap{font:400 70px/123px 'Great Vibes';color:var(--red);text-align:center}
+.cap{font:400 70px/123px 'Great Vibes';white-space:nowrap;color:var(--red);text-align:center}
 #badge{position:absolute;top:-30px;right:-40px;background:var(--gold);color:var(--deep);font:700 40px Lato;padding:16px 34px;border-radius:60px;transform:rotate(8deg) scale(0);transition:transform .4s cubic-bezier(.3,1.6,.5,1);box-shadow:0 10px 30px rgba(0,0,0,.4)}
 #badge.on{transform:rotate(8deg) scale(1)}
 #qrbox{position:absolute;left:70px;right:70px;top:1420px;height:400px;display:flex;flex-direction:row-reverse;align-items:center;gap:44px;background:rgba(0,0,0,.3);border:3px solid var(--gold);border-radius:36px;padding:30px}
@@ -107,7 +107,7 @@ body.idle{cursor:none}
   <div class="headC"><div class="k">CONVENCIÓN 2027</div><div class="t">SO<b>MOS</b> <i>HIJOS</i></div><div class="s">29 · 30 · 31 de enero · Puerto Montt</div></div>
   <div id="frame">
     <div id="ph"><div id="empty">Aquí aparecerá tu foto</div><img id="imA" alt=""><img id="imB" alt=""></div>
-    <div class="cap" id="tCap">Feliz Navidad</div>
+    <div class="cap" id="tCap">Tiempos sin precedentes</div>
     <div id="badge">¡Nueva foto!</div>
   </div>
   <div id="setup"></div>
@@ -123,7 +123,7 @@ body.idle{cursor:none}
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
-<script src="config.js?v=6"></script>
+<script src="config.js?v=7"></script>
 <script>
 {
 const C = window.TOTEM || {};
@@ -131,7 +131,7 @@ const $ = id => document.getElementById(id);
 const stage = $('stage');
 const SHOW_NEW = 8000, CYCLE = 4000, POLL = 4000;
 $('tTitle').textContent = C.titulo || 'Feliz Navidad';
-$('tCap').textContent = C.titulo || 'Feliz Navidad';
+$('tCap').textContent = C.pie || 'Tiempos sin precedentes';
 $('tSub').textContent = C.subtitulo || '';
 
 let rot = 0, hidden = [];
@@ -232,7 +232,7 @@ if (!(C.supabaseUrl && C.supabaseKey && window.supabase)){
     if (t === tema) return;
     tema = t; stage.classList.toggle('conv', t === 'convencion');
     pool = t === 'convencion' ? 'convencion' : '';
-    $('tCap').textContent = t === 'convencion' ? 'Somos Hijos' : (C.titulo || 'Feliz Navidad');
+    $('tCap').textContent = t === 'convencion' ? 'Somos Hijos' : (C.pie || 'Tiempos sin precedentes');
     clearTimeout(timer); list = []; seen = null; queue = []; cur = null; showingNew = false;
     $('imA').classList.remove('on'); $('imB').classList.remove('on'); $('empty').style.display = 'grid'; $('count').textContent = '';
   }
