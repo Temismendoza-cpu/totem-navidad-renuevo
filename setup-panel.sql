@@ -49,3 +49,7 @@ create policy "totem admin borrar videos" on storage.objects
 -- Modo "convencion" (diseño Somos Hijos) para tablas creadas antes de agregarlo.
 alter table public.totem_estado drop constraint if exists totem_estado_modo_check;
 alter table public.totem_estado add constraint totem_estado_modo_check check (modo in ('fotos', 'convencion', 'video'));
+
+-- Lista de reproducción: varios videos en orden, uno tras otro.
+alter table public.totem_estado add column if not exists lista text[] not null default '{}';
+alter table public.totem_estado add column if not exists secuencia boolean not null default false;

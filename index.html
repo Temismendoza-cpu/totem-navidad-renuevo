@@ -117,7 +117,7 @@ body.idle{cursor:none}
   </div>
   <div id="count"></div>
   <div id="flash"></div>
-  <video id="vid" muted loop playsinline autoplay preload="auto"></video>
+  <video id="vid" muted playsinline autoplay preload="auto"></video>
   <div id="reset"><div class="box"><h3>¿Borrar todas las fotos?</h3>Se borrarán para siempre todas las fotos tomadas y la pantalla quedará vacía.<div id="rPassW"><input id="rPass" type="password" placeholder="Contraseña de administrador" autocomplete="current-password"></div><div id="rMsg"></div><button id="rNo">Cancelar</button><button class="yes" id="rYes">Borrar todo</button></div></div>
 </div>
 
@@ -239,25 +239,42 @@ if (!(C.supabaseUrl && C.supabaseKey && window.supabase)){
 
   /* panel administrador: qué se proyecta (tabla totem_estado) */
   const vid = $('vid'), VB = C.videoBucket || 'videos';
-  let vidName = null;
+  let vidName = null, plist = [], pkey = '', ci = 0;
+  const vurl = n => sb.storage.from(VB).getPublicUrl(n).data.publicUrl;
+  function playCur(){
+    const n = plist[ci]; if (!n) return;
+    if (vidName !== n){ vidName = n; vid.src = vurl(n); }
+    const p = vid.play();
+    if (p && p.catch) p.catch(() => { if (!vid.muted){ vid.muted = true; vid.play().catch(() => {}); } });
+  }
   function setVideo(e){
-    const on = !!(e && e.modo === 'video' && e.video);
-    if (on){
+    const seq = !!(e && e.secuencia && Array.isArray(e.lista) && e.lista.length);
+    const items = !e || e.modo !== 'video' ? [] : seq ? e.lista : e.video ? [e.video] : [];
+    if (items.length){
       vid.classList.toggle('cover', e.ajuste === 'cover');
-      if (vidName !== e.video){ vidName = e.video; vid.src = sb.storage.from(VB).getPublicUrl(e.video).data.publicUrl; }
       vid.muted = !e.sonido;
+      vid.loop = items.length === 1;
+      const k = items.join('|');
+      if (k !== pkey){
+        const keep = items.indexOf(vidName);
+        pkey = k; plist = items.slice(); ci = keep >= 0 ? keep : 0;
+        if (keep < 0) vidName = null;
+      }
       vid.classList.add('on'); videoOn = true;
-      const p = vid.play();
-      if (p && p.catch) p.catch(() => { if (!vid.muted){ vid.muted = true; vid.play().catch(() => {}); } });
+      if (vid.paused || vidName !== plist[ci]) playCur();
     } else if (videoOn || vidName){
-      videoOn = false; vidName = null; vid.classList.remove('on');
+      videoOn = false; vidName = null; plist = []; pkey = ''; vid.classList.remove('on');
       vid.pause(); vid.removeAttribute('src'); vid.load();
     }
   }
-  vid.addEventListener('error', () => { if (videoOn) setTimeout(() => { vidName = null; }, 3000); });
+  vid.addEventListener('ended', () => { if (videoOn && plist.length > 1){ ci = (ci + 1) % plist.length; playCur(); } });
+  vid.addEventListener('error', () => {
+    if (!videoOn) return;
+    setTimeout(() => { if (plist.length > 1){ ci = (ci + 1) % plist.length; } vidName = null; playCur(); }, 3000);
+  });
   async function pollEstado(){
     try {
-      const { data, error } = await sb.from('totem_estado').select('modo,video,ajuste,sonido').eq('id', 1).maybeSingle();
+      const { data, error } = await sb.from('totem_estado').select('*').eq('id', 1).maybeSingle();
       if (!error){ setVideo(data); if (data && data.modo !== 'video') setTema(data.modo === 'convencion' ? 'convencion' : 'navidad'); }
     } catch(e) {}
     setTimeout(pollEstado, POLL);

@@ -74,6 +74,16 @@ input[type=file]{display:none}
 #msg.ok{background:var(--ok)}#msg.err{background:var(--err)}
 .opts .lbl{margin-top:4px}
 @media (max-width:560px){.top{padding:14px 16px}.brand{font-size:12px;letter-spacing:.2em;gap:6px}.brand .sc{font-size:26px}.top a.lnk{display:none}main{padding-top:18px}}
+.plist{margin-top:16px;border:1px dashed #e7c9a8;background:#fffaf3;border-radius:16px;padding:14px}
+.plist .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.plist ol{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:n}
+.plist li{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 8px 6px 12px;counter-increment:n}
+.plist li::before{content:counter(n);font:900 14px Lato;color:#fff;background:linear-gradient(135deg,var(--o1),var(--o2));border-radius:50%;width:26px;height:26px;display:grid;place-items:center;flex:none}
+.plist li.cur{border-color:var(--o1)}
+.plist li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.ib{border:1px solid var(--line);background:#fff;border-radius:10px;width:34px;height:34px;cursor:pointer;font:900 15px Lato;color:var(--ink)}
+.ib:disabled{opacity:.35;cursor:default}
+.btn.in{background:#fff3e6;border-color:#f3c79a;color:#b4521e}
 .hidden{display:none!important}
 </style>
 </head>
@@ -108,17 +118,22 @@ input[type=file]{display:none}
   <div class="modes">
     <button class="mode" id="mFotos"><small>Fotos con QR</small><span>🎄</span>Navidad<em>Tarjeta navideña roja y dorada</em></button>
     <button class="mode" id="mConv"><small>Fotos con QR</small><span>☀️</span>Convención<em>Diseño “Somos Hijos” con rayos de sol</em></button>
-    <button class="mode" id="mVideo"><small>Pantalla completa</small><span>🎬</span>Video<em>Se repite en bucle</em></button>
+    <button class="mode" id="mVideo"><small>Pantalla completa</small><span>🎬</span>Video<em>Uno o varios en orden, en bucle</em></button>
   </div>
   <p class="tip" id="vTip">Para proyectar un video primero súbelo abajo y toca “Proyectar”.</p>
 
   <div class="grid2">
     <section class="card">
       <div class="head"><h2>Videos</h2>
-        <label class="btn gold" id="bPick">⬆ Subir video<input type="file" id="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov"></label>
+        <label class="btn gold" id="bPick">⬆ Subir videos<input type="file" id="file" multiple accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov"></label>
       </div>
       <p class="tip">MP4 de hasta 50 MB. Lo más seguro para el TV es MP4 (H.264), vertical 1080×1920. Los videos de iPhone en HEVC pueden no verse en el TV; si pasa, expórtalo como “Más compatible”.</p>
       <div class="bar" id="bar"><i id="barI"></i></div>
+      <div class="plist" id="plist">
+        <div class="ph"><div><div class="lbl" style="margin:0">Lista de reproducción</div><div class="tip" style="margin:2px 0 0" id="plTip"></div></div>
+          <button class="btn gold" id="bPlayList">▶ Proyectar lista</button></div>
+        <ol id="plItems"></ol>
+      </div>
       <div class="vids" id="vids"></div>
     </section>
 
@@ -146,6 +161,8 @@ const VB = C.videoBucket || 'videos', MAX = 50 * 1024 * 1024;
 if (!(C.supabaseUrl && C.supabaseKey && window.supabase)) { msg('Falta configurar Supabase en config.js.', 'err'); throw 0; }
 const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey);
 let estado = null, videos = [];
+const lista = () => (estado && Array.isArray(estado.lista) ? estado.lista : []).filter(n => videos.some(v => v.name === n));
+const hasLista = () => !!estado && 'lista' in estado;
 
 const urlOf = n => sb.storage.from(VB).getPublicUrl(n).data.publicUrl;
 const pretty = n => n.replace(/^\d+-/, '').replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
@@ -191,28 +208,47 @@ async function setEstado(patch, okText){
 
 function render(){
   const e = estado || {};
+  const L = lista(), seq = !!e.secuencia && L.length > 0;
   const vid = e.video && videos.some(v => v.name === e.video) ? e.video : null;
-  const isVid = e.modo === 'video' && !!vid, isConv = e.modo === 'convencion';
-  $('now').innerHTML = !estado ? '—' : isVid ? `<b>Video:</b> ${esc(pretty(vid))}`
+  const isVid = e.modo === 'video' && (seq || !!vid), isConv = e.modo === 'convencion';
+  $('now').innerHTML = !estado ? '—' : isVid && seq ? `<b>Lista de ${L.length} video${L.length === 1 ? '' : 's'}</b> en orden, en bucle`
+    : isVid ? `<b>Video:</b> ${esc(pretty(vid))}`
     : isConv ? '<b>Fotos Convención “Somos Hijos”</b> con el código QR' : '<b>Fotos navideñas</b> con el código QR';
   $('mFotos').classList.toggle('on', !isVid && !isConv);
   $('mConv').classList.toggle('on', isConv);
-  $('mVideo').classList.toggle('on', e.modo === 'video' && !!vid);
+  $('mVideo').classList.toggle('on', isVid);
   $('mVideo').disabled = !videos.length;
   $('vTip').classList.toggle('hidden', !!videos.length);
   for (const b of $('segAjuste').children) b.classList.toggle('on', b.dataset.v === (e.ajuste || 'contain'));
   for (const b of $('segSonido').children) b.classList.toggle('on', b.dataset.v === String(!!e.sonido));
+  $('plist').classList.toggle('hidden', !hasLista() || !videos.length);
+  $('plTip').textContent = L.length ? (isVid && seq ? 'Proyectándose ahora. Al terminar un video empieza el siguiente.' : 'Al terminar un video empieza el siguiente, y vuelve al primero.') : 'Toca “+ Lista” en los videos de abajo para armar la lista.';
+  $('bPlayList').disabled = !L.length || (isVid && seq);
+  $('bPlayList').textContent = isVid && seq ? 'Proyectando lista' : '▶ Proyectar lista';
+  $('plItems').innerHTML = '';
+  L.forEach((n, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${esc(pretty(n))}</span><button class="ib" title="Subir">↑</button><button class="ib" title="Bajar">↓</button><button class="ib" title="Quitar de la lista">✕</button>`;
+    const [up, dn, rm] = li.querySelectorAll('button');
+    up.disabled = i === 0; dn.disabled = i === L.length - 1;
+    up.onclick = () => { const a = L.slice(); [a[i-1], a[i]] = [a[i], a[i-1]]; setLista(a); };
+    dn.onclick = () => { const a = L.slice(); [a[i+1], a[i]] = [a[i], a[i+1]]; setLista(a); };
+    rm.onclick = () => setLista(L.filter(x => x !== n));
+    $('plItems').appendChild(li);
+  });
   $('vids').innerHTML = '';
   for (const v of videos){
-    const live = e.modo === 'video' && e.video === v.name;
+    const live = isVid && (seq ? L.includes(v.name) : e.video === v.name);
+    const inL = L.includes(v.name);
     const d = document.createElement('div'); d.className = 'vid' + (live ? ' on' : '');
     d.innerHTML = `<video muted playsinline preload="metadata" src="${urlOf(v.name)}#t=0.5"></video>
       <div class="info"><div class="name">${esc(pretty(v.name))}${live ? '<span class="pill">En pantalla</span>' : ''}</div>
       <div class="meta">${mb(v.metadata && v.metadata.size)}</div>
-      <div class="acts"><button class="btn sm gold">${live ? 'Proyectando' : 'Proyectar'}</button><button class="btn sm del">Borrar</button></div></div>`;
-    const [bPlay, bDel] = d.querySelectorAll('button');
-    bPlay.disabled = live;
-    bPlay.onclick = () => setEstado({ modo: 'video', video: v.name }, 'Listo. El video aparece en el tótem en unos segundos.');
+      <div class="acts"><button class="btn sm gold">${live && !seq ? 'Proyectando' : 'Proyectar solo este'}</button>${hasLista() ? `<button class="btn sm ${inL ? 'in' : ''}">${inL ? '✓ En la lista' : '+ Lista'}</button>` : ''}<button class="btn sm del">Borrar</button></div></div>`;
+    const bs = d.querySelectorAll('button'), bPlay = bs[0], bDel = bs[bs.length - 1], bList = bs.length > 2 ? bs[1] : null;
+    bPlay.disabled = live && !seq;
+    bPlay.onclick = () => setEstado({ modo: 'video', video: v.name, ...(hasLista() ? { secuencia: false } : {}) }, 'Listo. El video aparece en el tótem en unos segundos.');
+    if (bList) bList.onclick = () => setLista(inL ? L.filter(x => x !== v.name) : [...L, v.name]);
     bDel.onclick = () => delVideo(v.name);
     $('vids').appendChild(d);
   }
@@ -222,53 +258,77 @@ const esc = s => s.replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;
 $('mFotos').onclick = () => setEstado({ modo: 'fotos' }, 'Listo. Vuelven las fotos navideñas en unos segundos.');
 $('mConv').onclick = () => setEstado({ modo: 'convencion' }, 'Listo. El diseño de la Convención aparece en unos segundos.');
 $('mVideo').onclick = () => {
+  const L = lista();
+  if (L.length > 1 || (L.length && estado.secuencia)) return playLista();
   const v = (estado && videos.find(x => x.name === estado.video)) || videos[0];
-  if (v) setEstado({ modo: 'video', video: v.name }, 'Listo. El video aparece en el tótem en unos segundos.');
+  if (v) setEstado({ modo: 'video', video: v.name, ...(hasLista() ? { secuencia: false } : {}) }, 'Listo. El video aparece en el tótem en unos segundos.');
 };
+function playLista(){
+  const L = lista(); if (!L.length) return;
+  setEstado({ modo: 'video', secuencia: true, lista: L, video: L[0] }, `Listo. Se proyectan ${L.length} video${L.length === 1 ? '' : 's'} en orden.`);
+}
+$('bPlayList').onclick = playLista;
+function setLista(a){
+  const seqOn = estado && estado.modo === 'video' && estado.secuencia;
+  if (seqOn && !a.length) return setEstado({ lista: a, secuencia: false, modo: 'fotos' }, 'Lista vacía. Volvieron las fotos.');
+  setEstado({ lista: a }, seqOn ? 'Lista actualizada. El tótem la sigue en unos segundos.' : 'Lista guardada.');
+}
 $('segAjuste').onclick = e => { const v = e.target.dataset.v; if (v) setEstado({ ajuste: v }); };
 $('segSonido').onclick = e => { const v = e.target.dataset.v; if (v) setEstado({ sonido: v === 'true' }); };
 
 async function delVideo(name){
   if (!confirm('¿Borrar este video para siempre?')) return;
-  if (estado && estado.video === name) await setEstado({ modo: 'fotos', video: null }, '');
+  if (estado && estado.video === name && !(estado.secuencia && lista().length > 1)) await setEstado({ modo: 'fotos', video: null, ...(hasLista() ? { secuencia: false } : {}) }, '');
+  if (lista().includes(name)) await setLista(lista().filter(x => x !== name));
   const { data, error } = await sb.storage.from(VB).remove([name]);
   if (error || !data || !data.length) return msg('No se pudo borrar el video' + (error ? ': ' + error.message : '.'), 'err');
   await loadVideos(); render(); msg('Video borrado.', 'ok');
 }
 
 $('file').onchange = async () => {
-  const f = $('file').files[0]; $('file').value = '';
-  if (!f) return;
-  if (f.size > MAX) return msg(`El video pesa ${mb(f.size)}. El máximo es 50 MB: recórtalo o expórtalo en menor calidad.`, 'err');
-  const type = f.type || (/\.mov$/i.test(f.name) ? 'video/quicktime' : /\.webm$/i.test(f.name) ? 'video/webm' : 'video/mp4');
-  const ext = (f.name.match(/\.(mp4|webm|mov|m4v)$/i) || ['', 'mp4'])[1].toLowerCase();
-  const base = f.name.replace(/\.[^.]+$/, '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'video';
-  const name = `${Date.now()}-${base}.${ext}`;
+  const files = [...$('file').files]; $('file').value = '';
+  if (!files.length) return;
+  const big = files.filter(f => f.size > MAX);
+  if (big.length) msg(`${big.map(f => f.name).join(', ')} pesa más de 50 MB y no se subirá. Recórtalo o expórtalo en menor calidad.`, 'err');
+  const todo = files.filter(f => f.size <= MAX);
+  if (!todo.length) return;
   const { data: s } = await sb.auth.getSession();
   if (!s.session) return location.reload();
-  $('bPick').classList.add('hidden'); $('bar').style.display = 'block'; $('barI').style.width = '0';
-  msg('Subiendo… 0%');
-  const ok = await new Promise(res => {
-    const x = new XMLHttpRequest();
-    x.open('POST', `${C.supabaseUrl}/storage/v1/object/${VB}/${encodeURIComponent(name)}`);
-    x.setRequestHeader('Authorization', 'Bearer ' + s.session.access_token);
-    x.setRequestHeader('apikey', C.supabaseKey);
-    x.setRequestHeader('Content-Type', type);
-    x.setRequestHeader('x-upsert', 'false');
-    x.setRequestHeader('cache-control', 'max-age=3600');
-    x.upload.onprogress = e => { if (e.lengthComputable){ const p = Math.round(e.loaded / e.total * 100); $('barI').style.width = p + '%'; msg(`Subiendo… ${p}%`); } };
-    x.onload = () => {
-      if (x.status >= 200 && x.status < 300) return res(true);
-      let t = x.responseText; try { t = JSON.parse(t).message || t; } catch(e) {}
-      msg('No se pudo subir: ' + t, 'err'); res(false);
-    };
-    x.onerror = () => { msg('Se cortó la conexión al subir. Intenta de nuevo.', 'err'); res(false); };
-    x.send(f);
-  });
+  $('bPick').classList.add('hidden'); $('bar').style.display = 'block';
+  const added = [];
+  for (let i = 0; i < todo.length; i++){
+    const f = todo[i], pre = todo.length > 1 ? `Video ${i + 1} de ${todo.length}: ` : '';
+    const type = f.type || (/\.mov$/i.test(f.name) ? 'video/quicktime' : /\.webm$/i.test(f.name) ? 'video/webm' : 'video/mp4');
+    const ext = (f.name.match(/\.(mp4|webm|mov|m4v)$/i) || ['', 'mp4'])[1].toLowerCase();
+    const base = f.name.replace(/\.[^.]+$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'video';
+    const name = `${Date.now()}-${base}.${ext}`;
+    $('barI').style.width = '0'; msg(pre + 'subiendo… 0%');
+    const ok = await new Promise(res => {
+      const x = new XMLHttpRequest();
+      x.open('POST', `${C.supabaseUrl}/storage/v1/object/${VB}/${encodeURIComponent(name)}`);
+      x.setRequestHeader('Authorization', 'Bearer ' + s.session.access_token);
+      x.setRequestHeader('apikey', C.supabaseKey);
+      x.setRequestHeader('Content-Type', type);
+      x.setRequestHeader('x-upsert', 'false');
+      x.setRequestHeader('cache-control', 'max-age=3600');
+      x.upload.onprogress = e => { if (e.lengthComputable){ const p = Math.round(e.loaded / e.total * 100); $('barI').style.width = p + '%'; msg(`${pre}subiendo… ${p}%`); } };
+      x.onload = () => {
+        if (x.status >= 200 && x.status < 300) return res(true);
+        let t = x.responseText; try { t = JSON.parse(t).message || t; } catch(e) {}
+        msg(`${pre}no se pudo subir: ${t}`, 'err'); res(false);
+      };
+      x.onerror = () => { msg(pre + 'se cortó la conexión al subir. Intenta de nuevo.', 'err'); res(false); };
+      x.send(f);
+    });
+    if (ok) added.push(name); else break;
+  }
   $('bPick').classList.remove('hidden'); $('bar').style.display = 'none';
-  if (!ok) return;
-  await loadVideos(); render();
-  msg('Video subido. Toca “Proyectar” para mostrarlo en el tótem.', 'ok');
+  if (!added.length) return;
+  await loadVideos();
+  if (hasLista()){
+    await setLista([...lista(), ...added.filter(n => videos.some(v => v.name === n))]);
+    msg(added.length > 1 ? `${added.length} videos subidos y agregados a la lista. Toca “Proyectar lista”.` : 'Video subido y agregado a la lista. Toca “Proyectar lista” o “Proyectar solo este”.', 'ok');
+  } else { render(); msg('Video subido. Toca “Proyectar” para mostrarlo en el tótem.', 'ok'); }
 };
 
 for (const id of ['bOpen', 'bOpen2']) $(id).onclick = () => { $(id).href = './?v=' + Date.now(); };
